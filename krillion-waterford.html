@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One in a Krillion: Waterford</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=VT323&display=swap">
+<style>
+:root{color-scheme:dark;--deise:#1f6fe0;--foam:#f4fbff;--blaa:#ffd98a;--ink:#04142c;--red:#ff5c4d}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#04142c;color:var(--foam);font:22px/1.25 VT323,"Courier New",monospace}
+#sea{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
+h1,h2,h3,.px{font-family:"Pixelify Sans",VT323,sans-serif;line-height:1.05;margin:0}
+.panel{background:#06214af2;border:4px solid var(--foam);box-shadow:0 0 0 4px #04142c,8px 8px 0 4px #04142c88;padding:18px 20px}
+.btn-px{font:600 20px "Pixelify Sans",sans-serif;border:0;border-radius:0;padding:10px 18px;min-height:46px;background:var(--blaa);color:var(--ink);box-shadow:inset -4px -4px 0 #c9974a,0 0 0 4px var(--ink)}
+.btn-px:hover{background:#ffe7b5;color:var(--ink)}.btn-px:active{box-shadow:inset 4px 4px 0 #c9974a,0 0 0 4px var(--ink);transform:translateY(2px)}
+.btn-px.alt{background:var(--deise);color:#fff;box-shadow:inset -4px -4px 0 #134a9c,0 0 0 4px var(--ink)}
+.btn-px.alt:hover{background:#3c88f2}
+.btn-px:disabled{opacity:.45}
+:focus-visible{outline:4px solid var(--red)!important;outline-offset:3px}
+input.form-control,select.form-select{background-color:#fff;color:var(--ink);border:0;border-radius:0;font:24px VT323,monospace;min-height:48px}
+input.form-control:focus,select.form-select:focus{background-color:#fff;color:var(--ink);box-shadow:0 0 0 4px var(--blaa)}
+.screen{position:fixed;inset:0;display:none;overflow:auto;padding:16px}
+.screen.on{display:flex;align-items:flex-start!important;justify-content:center}.screen>.panel{margin:auto;flex:0 1 auto;max-height:none!important}
+#setup{align-items:flex-end;justify-content:center;padding-bottom:3vh}
+#setup .panel{width:min(980px,100%)}
+#setup h1{font-size:clamp(34px,6vw,60px);color:#fff;text-shadow:4px 4px 0 var(--deise)}
+.prow{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.sw{width:44px;height:44px;flex:none;border:4px solid #fff}
+.x{background:none;border:0;color:#fff;font-size:32px;width:44px;height:44px;line-height:1}
+#hud{position:fixed;inset:0;pointer-events:none;display:none}
+#hud.on{display:block}
+#top{position:absolute;top:12px;left:12px;right:96px;display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:#06214ae6;border:3px solid var(--c,#fff);padding:2px 10px;font-size:20px}
+.chip.now{background:var(--c);color:#04142c}
+#depth{position:absolute;top:70px;left:18px;font:700 clamp(38px,6vw,76px)/.9 "Pixelify Sans",sans-serif;text-shadow:5px 5px 0 #04142c}
+#zone{display:block;font:24px VT323,monospace;text-shadow:2px 2px 0 #04142c}
+#gauge{position:absolute;right:16px;top:14px;bottom:14px;width:18px;background:linear-gradient(#8fd8ff,#1f6fe0 22%,#0a2c66 55%,#020813);border:3px solid #fff}
+#gauge i{position:absolute;right:16px;transform:translateY(-50%);white-space:nowrap;font-style:normal;font-size:18px;background:var(--c);color:#04142c;padding:0 6px;transition:top .3s}
+#ask{position:absolute;left:50%;bottom:3vh;transform:translateX(-50%);width:min(760px,calc(100% - 32px));pointer-events:auto}
+#ask h2{font-size:clamp(24px,4vw,36px);margin-bottom:10px}
+#timer{height:10px;background:#04142c;margin-top:12px}#timer b{display:block;height:100%;width:100%;background:var(--blaa)}
+#msg{min-height:28px;margin-top:8px;color:var(--blaa)}
+#pop{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%) scale(0);text-align:center;transition:transform .35s steps(5);width:min(720px,92%)}
+#pop.on{transform:translate(-50%,-50%) scale(1)}
+#pop h2{font-size:clamp(36px,8vw,84px);text-shadow:5px 5px 0 #04142c}
+#pop p{font-size:clamp(22px,3vw,32px);margin:8px 0 0;text-shadow:2px 2px 0 #04142c}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
+#between,#end{align-items:center;justify-content:center}
+#between .panel,#end .panel{width:min(860px,100%);max-height:94vh;overflow:auto}
+.tag{display:inline-block;padding:2px 10px;margin:3px;background:#0f3c80;font-size:20px}
+.tag.k{background:var(--blaa);color:var(--ink)}
+.lead{display:flex;gap:12px;align-items:center;font-size:26px;padding:6px 0;border-bottom:2px dashed #ffffff44}
+.lead b{flex:1}
+#snd{position:fixed;right:52px;bottom:12px;z-index:9;background:#06214a;border:3px solid #fff;color:#fff;height:44px;padding:0 10px;font:18px VT323,monospace}
+@media(min-width:1100px){html,body{font-size:26px}.chip{font-size:25px}#zone{font-size:30px}#gauge i{font-size:22px}#ask{width:min(900px,calc(100% - 32px))}#ask h2{font-size:42px}input.form-control,select.form-select{font-size:30px}.btn-px{font-size:24px}.tag{font-size:25px}.lead{font-size:32px}}
+@media(max-width:600px){.screen{padding-top:58px}#top{right:56px}.chip{font-size:17px}#depth{top:120px}#gauge i{font-size:15px}#snd{bottom:auto;top:12px;right:44px;height:34px}#top{padding-top:44px}#gauge{top:58px}#depth{top:142px}#snd{right:12px}}
+#skipP{display:none}#ask.rem #skipP{display:inline-block}#ask.rem #ans,#ask.rem #dive,#ask.rem #vote{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="sea" aria-label="Pixelated sea off the Waterford coast"></canvas>
+
+<div id="hud">
+  <div id="top"></div>
+  <div id="depth"><span id="m">0</span>m<span id="zone"></span></div>
+  <div id="gauge"></div>
+  <div id="pop" aria-live="assertive"><h2></h2><p></p></div>
+  <form id="ask" class="panel" autocomplete="off">
+    <div id="who" class="px" style="color:var(--blaa)"></div>
+    <h2 id="q"></h2>
+    <div class="d-flex gap-2 flex-wrap">
+      <input id="ans" class="form-control flex-grow-1 w-auto" placeholder="Type your answer" aria-label="Your answer" maxlength="60">
+      <button class="btn-px" id="dive">Dive</button>
+    </div>
+    <div id="msg" aria-live="polite"></div>
+    <button type="button" class="btn-px alt" id="skipP">Skip their go</button>
+    <div id="vote" hidden class="d-flex gap-2 flex-wrap mt-1"></div>
+    <div id="timer"><b></b></div>
+  </form>
+</div>
+
+<section id="setup" class="screen on">
+  <div class="panel">
+    <h1>One in a Krillion: Waterford</h1>
+    <p class="my-2">Everyone gets the same easy prompt about life in Waterford. Obvious answers barely get your blaa-sub wet. The rarer the answer, the deeper you go, and nobody can repeat an answer that's already been used.</p>
+    <div id="online" class="d-flex gap-2 flex-wrap mb-3"><button class="btn-px" id="hostB" type="button">Play on phones, this screen is the TV</button><button class="btn-px alt" id="joinB" type="button">Join with a code</button></div>
+    <div class="row g-3">
+      <div class="col-md-7"><div id="plist"></div><button class="btn-px alt" id="addp" type="button">Add player</button></div>
+      <div class="col-md-5">
+        <label class="d-block" for="rounds">Prompts per game</label>
+        <select id="rounds" class="form-select mb-2"><option>3</option><option>5</option><option selected>7</option></select>
+        <label class="d-block" for="secs">Time to answer</label>
+        <select id="secs" class="form-select mb-3"><option value="20">20 seconds</option><option value="40" selected>40 seconds</option><option value="0">No timer</option></select>
+        <button class="btn-px w-100" id="go" type="button">Start the dive</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="between" class="screen"><div class="panel"></div></section>
+<section id="pad" class="screen"><div class="panel"></div></section>
+<section id="end" class="screen"><div class="panel"></div></section>
+<div id="flash"></div>
+<button id="snd" type="button">Sound on</button>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script src="party-net.js"></script>
+<script>
+/* ---------- Prompts. Format: Answer|alias|alias=score ; 10 = everyone says it, 100 = one in a krillion ---------- */
+const DATA=[
+["Name a town or village in County Waterford","Dungarvan=10;Tramore=10;Dunmore East|Dunmore=15;Lismore=20;Ardmore=25;Passage East|Passage=32;Portlaw=36;Kilmacthomas|Kilmac=36;Cappoquin=36;Tallow=45;Bunmahon|Bonmahon=45;Stradbally=46;Annestown=50;Ring|An Rinn=42;Ballymacarbry=62;Cheekpoint=50;Kilmeaden|Kilmeadan=40;Lemybrien|Leamybrien=60;Aglish=70;Villierstown=70;Clashmore=70;Ballyduff|Ballyduff Upper=60;Fenor=60;Dunhill=50;Rathgormack|Rathgormuck=65;Clonea|Clonea Power=48;Kill=56;Woodstown=52;Faithlegg=46;Ballinroad=75;Knockanore=75;Touraneena=82;Modeligo=88;Old Parish|An Sean Phobal|Sean Phobal=76;Colligan=85;Cappagh=80;Kilrossanty=80;Fews=91;Ballylaneen=88;Kilgobinet=90;Ballysaggart=88;Mount Melleray|Melleray=75;Ballinameela=92;Kinsalebeg=90;Crooke=86;Helvick|Helvick Head=62;The Nire|Nire Valley=66;Butlerstown=70;Kilbrien=94;Ballinamult=100;Bohadoon=100"],
+["Name a beach or cove on the Waterford coast","Tramore=10;Clonea|Clonea Strand=16;Woodstown=26;Ardmore=26;Bunmahon|Bonmahon=28;Dunmore East|Dunmore=22;Annestown=36;Stradbally=42;Kilmurrin|Kilmurrin Cove=50;Ballydowane|Ballydowane Cove=62;Kilfarrasy=46;Benvoy=72;Garrarus|Garrarus Strand=46;Guillamene|Guillamenes|The Guillamene=38;Newtown Cove|Newtown=45;Curragh=72;Whiting Bay=76;Ballyquin=66;Goat Island=76;Boatstrand=66;Counsellors Strand|Counsellors=56;Ladies Cove=62;Lawlors Strand|Lawlors=52;Badgers Cove=90;Stage Cove=95;Ballyvoyle|Ballyvoile=80;The Cunnigar|Cunnigar=72;Abbeyside=70;Monatray=86;Ballynagaul|Baile na nGall|Ballinagoul=84;Helvick=68;Tra na mBo=100"],
+["Name something you'd put in a blaa","Rashers|Rasher|Bacon=10;Sausages|Sausage=12;Butter=16;Ham=20;Chicken=20;Egg|Eggs|Fried egg=20;Cheese=24;Black pudding|Pudding=30;White pudding=34;Crisps|Tayto|Taytos|Cheese and onion crisps=32;Red lead|Luncheon sausage|Luncheon=46;Lettuce=40;Tomato|Tomatoes=36;Onion|Onions|Red onion=46;Stuffing=40;Chicken fillet|Chicken goujons|Goujons=30;Turkey=34;Jam=50;Coleslaw=50;Mayonnaise|Mayo=36;Ketchup|Red sauce=38;Brown sauce=45;Pulled pork=55;Tuna=50;Corned beef=58;Beef|Roast beef|Steak=45;Chips=40;Dillisk|Dulse|Seaweed=92;Crab=80;Smoked salmon|Salmon=66;Nutella|Chocolate spread=66;Banana=76;Peanut butter=70;Marmalade=78;Fish fingers|Fish finger=66;Halloumi=78;Avocado=66;Hash brown|Hash browns=44;Mushrooms|Mushroom=56;Relish=62;Mustard=72;Burger=50;Brie=78;Cranberry sauce|Cranberry=64;Gherkins|Pickles|Pickle=76;Kimchi=94;Honey=82;Chocolate|Easter egg=85;Lasagne=94;Crubeens|Pigs feet|Pig's trotters=98;Tripe|Packet and tripe=100;Periwinkles=100"],
+["Name a place you'd bring a visitor in Waterford","Reginald's Tower|Reginalds=10;Waterford Crystal|House of Waterford Crystal|House of Waterford=12;The Greenway|Waterford Greenway|Greenway=12;Bishop's Palace=26;Medieval Museum=26;Christ Church Cathedral|Christchurch|Christchurch Cathedral=32;Viking Triangle=20;Mount Congreve|Mount Congreve Gardens=32;Lismore Castle=20;Copper Coast=26;The Metal Man|Metal Man=30;Ardmore Round Tower|Round Tower=36;Curraghmore|Curraghmore House=46;King of the Vikings=52;Irish Museum of Time|Museum of Time|Clock Museum=52;Irish Silver Museum|Silver Museum=62;Clock Tower=36;Theatre Royal=40;Dungarvan Castle|King John's Castle=42;Mahon Falls=26;Coumshingaun=42;Comeragh Mountains|Comeraghs=28;Mount Melleray|Mount Melleray Abbey=52;Lafcadio Hearn Gardens|Lafcadio Hearn Japanese Gardens|Japanese Gardens=56;Waterford Suir Valley Railway|Suir Valley Railway=46;Waterford Castle|The Island=40;Apple Market=46;Edmund Rice Centre|Edmund Rice=70;Holy Trinity Cathedral=46;Dragon Slayer Sword|Viking Sword|The Sword=62;Viking Longboat|Longboat|Longship|Viking ship=50;Garter Lane=60;Magic Road|The Magic Road=62;Tramore|Tramore beach=16;Dunmore East|Dunmore=22;Ardmore=34;Winterval=36;City Square=60;The pub|Pub|A pub=34;The amusements|Amusements=42;Penneys=66;RSC|The RSC=62;Walsh Park=66;The airport|Waterford Airport=84;Red Square=74;The Quay|Quay=30;The new bridge|New bridge|Sustainable bridge=68;Rice Bridge|The bridge=62;Thomas Francis Meagher Bridge|Cable bridge|Suspension bridge=64;Splashworld=54;Faithlegg|Faithlegg House=56;McDonalds|McDonald's=78;Your nan's house|Nan's house|My nan's=95;Tesco car park|Tesco|Car park=100"],
+["Name something you'd see on the Waterford Greenway","Bikes|Bike|Bicycle|Cyclists|Cyclist=10;Viaduct|Bridge|Kilmacthomas Viaduct=15;Tunnel|Ballyvoyle Tunnel=15;Walkers|People walking|People=15;Sheep=40;Cows|Cow=30;Dogs|Dog=22;Train|The little train=34;River Suir|River=26;Kids|Children=26;Coffee|Coffee shop=30;Ebikes|Electric bikes|E bike=36;Helmets|Helmet=36;Ice cream=46;Coach House Coffee|Coach House=56;Workhouse=62;Scooters|Scooter=50;Buggies|Buggy|Pram=42;Runners|Joggers=32;Rain=36;Puddles|Puddle=58;The sea|Sea|Dungarvan Bay=30;Comeragh Mountains|Comeraghs|Mountains=36;Fairy doors=64;Mount Congreve=50;Castle|Kilmeaden Castle=66;Gates|Gate=56;Benches|Bench=50;Ferns|Moss=78;Graffiti=68;Squirrels|Squirrel=76;Fox|Foxes=80;Swans|Swan=76;Old station|Railway station|Train station=56;Bats|Bat=90;Goats|Goat=70;Tandem|Tandem bike=72;Lycra=46;Horses|Horse=56;Blackberries|Brambles=72;Wild garlic=84;Heron=82;Buzzard=88;Puncture|Flat tyre=62;Picnic|Picnic tables=52;Railway tracks|Tracks=50;Trees=28;Birds=36;Robin=78;Hedgehog=90;Penny farthing=100;Unicycle=100"],
+["Name a street or road in Waterford city","The Quay|Quay|Merchants Quay|Meaghers Quay=15;John Street|John's Street=15;Michael Street=20;Barronstrand Street=20;George's Street|Great George's Street=26;Patrick Street=30;Ballybricken=26;O'Connell Street=26;The Mall|Mall=22;Broad Street=32;Arundel Square=42;Gladstone Street=52;High Street=46;Henrietta Street=66;Bailey's New Street=74;Cathedral Square=52;Parnell Street=36;Manor Street=42;Barrack Street=36;Johnstown=52;Dunmore Road=20;Cork Road=22;Tramore Road=36;Yellow Road=42;Mayor's Walk=46;Green Street=72;Convent Hill=72;Cannon Street=74;Newtown Road|Newtown=56;Passage Road=56;Morgan Street=80;Thomas Street=62;Jenkins Lane=74;Spring Garden Alley=78;Lady Lane=64;Greyfriars=62;Colbeck Street=72;Catherine Street=66;Waterside=66;Poleberry=64;Railway Square=66;Bath Street=80;Stephen Street=74;New Street=62;Castle Street=76;Hennessy's Road=74;Morrisson's Road|Morrissons Avenue=74;Summerhill=72;Bridge Street=66;Mary Street=80;Penrose Lane=86;Keyser Street=84;Exchange Street=90;Conduit Lane=92;Olaf Street=86;Peter Street=84;Carrigeen Lane=92;Alexander Street=86;Arundel Lane=86;Blackfriars=78;The Apple Market|Apple Market=40;Brown's Lane=94;The Glen=70;Lombard Street=76;William Street=68;Canada Street=78;Vulcan Street=100;Factory Lane=100"],
+["Name something you'd find at Winterval or Christmas in Waterford","Santa|Santa Claus|Santy=10;Ice skating|Ice rink|Skating=10;Big wheel|Ferris wheel|Waterford Eye|The Eye=12;Christmas market|Market|Stalls=15;Lights|Christmas lights=15;Winterval train|Train=26;Crepes|Crepe|Pancakes=42;Hot chocolate=26;Mulled wine=32;Carousel|Merry go round=36;Christmas tree|Tree=20;Apple Market=44;Elves|Elf=30;Helter skelter=46;Reindeer|Rudolph=34;Donuts|Doughnuts=46;Bratwurst|Hot dog|German sausages=52;Mrs Claus=52;Gingerbread|Gingerbread man=52;Crystal bauble|Waterford Crystal bauble|Baubles=60;Times Square Ball=90;Carol singers|Choir|Carols=54;Panto|Pantomime=46;Christmas Day swim|Christmas swim|Swim=62;Crib|Nativity=56;Vikings|Viking=70;Churros=62;Snow globe=72;Santa post box|Post box|Letters to Santa=76;Fake snow|Snow machine|Snow=50;Candyfloss=56;Candy cane|Candy canes=54;Marshmallows=62;Fudge=68;Queues|Queue=66;Parking|No parking=78;Blaa|Blaas=60;The Grinch|Grinch=62;Penguins|Penguin=78;Huskies|Husky=88;Holly=70;Mistletoe=74;Chestnuts|Roasted chestnuts=82;Tinsel=68;Krampus=100;Frankincense=100"],
+["Name something on an Irish Christmas dinner table","Turkey=10;Ham=12;Roast potatoes|Roasties|Roast spuds|Potatoes=15;Brussels sprouts|Sprouts=18;Stuffing=20;Gravy=22;Mashed potatoes|Mash=28;Carrots=28;Cranberry sauce|Cranberry=32;Pigs in blankets=36;Bread sauce=66;Croquettes|Potato croquettes=46;Parsnips|Parsnip=42;Turnip=46;Red cabbage=54;Cabbage=50;Peas|Marrowfat peas|Mushy peas=48;Spiced beef=76;Goose=62;Duck=68;Yorkshire pudding|Yorkshire puddings=50;Nut roast=64;Smoked salmon=58;Prawn cocktail=54;Trifle|Sherry trifle=46;Christmas pudding|Plum pudding|Pudding=35;Brandy butter=74;Blaa|Blaas=66;Cauliflower cheese|Cauliflower=62;Broccoli=52;Roses|Quality Street|Celebrations|Heroes|Tin of roses=56;Melon=84;Soup|Vegetable soup=60;Custard=64;Crackers|Christmas crackers=42;Candles|Candle=52;Wine=38;Beef=54;Mince pies|Mince pie=50;Christmas cake=48;Pavlova=66;Cheeseboard|Cheese=64;Celery=88;Beetroot=90;Mint sauce=92;Gravy boat=74;Napkins|Serviettes=70;Potato salad=80;Coleslaw=76;Sprouts with bacon=60;Red lemonade|Lemonade=62;The good cutlery|Good cutlery=80;Chestnut stuffing|Chestnuts=80;Swan=100;Partridge=100"],
+["Name a GAA club in Waterford","Ballygunner=10;De La Salle=18;Mount Sion=20;Roanmore=30;Passage|Passage East=36;Tallow=46;Lismore=40;Dungarvan=36;Abbeyside=42;Fourmilewater|Fourmilewater|Four Mile Water=52;Stradbally=50;The Nire|Nire=46;Rathgormack|Rathgormuck=54;Tramore=46;Erin's Own=56;Dunhill=56;Fenor=74;Portlaw=62;Kilrossanty=64;Clashmore Kinsalebeg|Clashmore|Kinsalebeg=66;Ballyduff Upper|Ballyduff|Ballyduff Lower=58;Cappoquin=58;Affane=88;Modeligo=84;Ballysaggart=76;Kilgobinet=76;Ballinacourty=62;Ballinameela=82;An Rinn|Ring|Rinn O gCuanach=62;An Sean Phobal|Old Parish|Sean Phobal=78;St Saviours|Saint Saviours=68;Ferrybank=60;Geraldines=86;Shamrocks=82;Brickey Rangers|Brickeys=66;Butlerstown=74;Ballydurn=92;Kill=80;John Mitchels=92;Colligan|Colligan Emmets=86;St Mary's|Saint Marys|Touraneena=86;Gaultier=78;St Mollerans|Saint Mollerans=84;Naomh Brid=92;Ballymacarbry=74;Clonea|Clonea Power=72;Sliabh gCua=90;Western Emmets=100"],
+["Name something you'd do or see at the seaside in Tramore","Swim|Swimming=10;Ice cream|99|A 99=12;Amusements|Arcade|The amusements=12;Surfing|Surf|Surfers=16;Sand|Sandcastles|Sandcastle=20;Chips|Fish and chips=20;Big wheel|Ferris wheel=26;Bumpers|Bumper cars|Dodgems=28;Ghost train=38;Slot machines|Slots|Penny slots|2p machines=36;Candyfloss=38;Metal Man=36;Seagulls|Seagull=36;Walk the prom|Prom|Promenade|Walk=30;Sand dunes|Dunes|The Sandhills=48;Waltzers=42;Lifeguard|Lifeguards=46;Bodyboard|Bodyboarding=52;Crazy golf|Mini golf=56;Races|Horse racing|Racecourse=44;Sunburn=54;Jellyfish=60;Dog walkers|Dogs=46;Splashworld=44;Doneraile Walk=78;Guillamene|The Guillamene=52;Rock pools=66;Bingo=66;Wetsuit|Wetsuits=60;Dryrobe|Dryrobes=66;Sauna|Beach sauna=70;Shells=62;Kite|Kites|Kite flying=74;Kitesurfing=78;Metal detector|Metal detecting=86;Seaweed=60;Back Strand=80;Donkey rides|Donkeys|Donkey=80;Punch and Judy=95;Sea Horse memorial|Sea Horse|Sea Horse shipwreck=100;Message in a bottle=97"],
+["Name a shop you'd go to in Waterford","Penneys=10;Dunnes|Dunnes Stores=12;City Square=16;Tesco=22;Shaws=22;The Book Centre|Book Centre=24;Ardkeen|Ardkeen Stores|Ardkeen Quality Food Store=28;SuperValu=28;Lidl=30;Aldi=30;TK Maxx=32;Boots=36;JD Sports|JD=38;Argos=42;Centra=42;Lifestyle Sports|Lifestyle=44;George's Court|Georges Court=48;Woodies=46;Currys=50;Fitzgerald's Menswear|Fitzgeralds|Fitzgerald Menswear=54;Heaphys=62;Altitude=70;Golden Discs=52;Eason|Easons=48;Specsavers=56;Holland and Barrett=60;Eurogiant|Euro Giant=58;Dealz=48;Mr Price=52;Smyths|Smyths Toys=36;Halfords=56;Harvey Norman=52;Xtravision|Xtra-vision|Xtra vision=64;HMV=66;Spar=46;Londis=54;Game|Gamestop=64;Power's Seeds=90;Vape shop=70;Phone shop=66;Charity shop|Charity shops=60;Circle K|Applegreen=50;Decathlon=78;Elverys|Elverys Sports=50;Vibes and Scribes=82;Regatta=76;New Look=54;River Island=54;H&M|H and M=46;Zara=72;Sports Direct=50;Flying Tiger|Tiger=66;Pound shop=60;The hardware shop|Hardware shop=80;The bookies|Paddy Power|Boylesports|Ladbrokes=74;The off licence|Off licence|Offo=62;Adult shop=96;The dump|Dump=100"],
+["Name something you'd find in an Irish hot press","Towels|Towel=10;Sheets|Bed sheets|Bedsheets=12;Boiler|Tank|Cylinder|Hot water tank|Immersion=15;Blankets|Blanket=22;Pillowcases|Pillows|Pillow cases=26;Duvet covers|Duvet|Duvets=24;Socks=30;Clothes=22;Underwear|Knickers|Jocks=36;Pyjamas=46;Facecloths|Face cloth|Flannel=56;Tea towels=42;School uniform|Uniform=50;Hot water bottle=54;Tablecloth|Good tablecloth|Tablecloths=56;Toilet roll|Toilet paper=48;Baby clothes=62;Jumpers|Jumper=46;Shirts=52;Curtains=66;Electric blanket=64;Beach towels=60;Swimming togs|Togs=62;Sleeping bag|Sleeping bags=62;Lost sock|Odd socks=56;Spider|Spiders=70;Wooden slats|Shelves|Shelf=50;Pipes=54;Lagging jacket=78;Christmas presents|Presents|Hidden presents=62;Candles=76;Suitcase|Bags|Bag=60;Iron|Ironing board=62;Bread dough|Dough=84;Kittens|Cat|The cat=74;Homebrew|Home brew|Beer=82;Poitin=92;Light bulbs=74;Holy water=90;Seedlings|Plants=88;Communion dress=88;Hurley|Hurl=88;Chick|Chicks|Eggs=94;Child of Prague=100;Narnia=100"],
+["Name an estate or area in Waterford city","Ballybeg=10;Lisduggan=14;Larchville=20;St John's Park|Johns Park|Saint Johns Park=18;Ferrybank=16;Gracedieu=24;Farronshoneen=36;Kilcohan=36;Williamstown=36;Sacred Heart=38;Ballybricken=22;Ballytruckle=36;Grange|Upper Grange=42;Lismore Lawn|Lismore Park=46;Hennessy's Road|Hennessys=50;Carrickphierish=36;Hillview=44;Roanmore=48;Cork Road=34;Dunmore Road=26;Tramore Road=42;Viewmount=56;Earlscourt=64;Knockboy=54;Templars Hall=66;Avondale=70;Ardmore Park=66;Cherrymount=72;Slievekeale=62;Paddy Browne's Road|Paddy Brownes=60;Kingsmeadow=74;Rockenham=78;Mount Suir Manor|Mount Suir=80;Fairfield Park|Fairfield=80;Knights Grange=88;Hollymount=86;Mount Neil=88;Johnstown=60;Newtown=52;Poleberry=66;The Folly|Folly=74;Kilbarry=52;Ballygunner=36;Abbey Park=74;Belvedere Manor|Belvedere=84;Collins Avenue=76;Ferndale=82;Logloss=100"],
+["Name a school in Waterford","De La Salle|De La=10;The Ursuline|Ursuline|St Angelas|St Angela's=14;Mount Sion=18;Waterpark|Waterpark College=18;The Mercy|Mercy|Our Lady of Mercy=20;The Presentation|Presentation|The Pres|Pres=22;Newtown|Newtown School=26;St Paul's|Saint Pauls=28;Abbey Community College|The Abbey|Abbey=30;Gaelcholaiste|Gaelcholaiste Phort Lairge=42;CBS Tramore|Tramore CBS=42;Ardscoil na nDeise|Ard Scoil|Ardscoil=48;Dungarvan CBS=50;St Declan's|Saint Declans=54;SETU|WIT|Waterford IT=36;Yeats College|Yeats=60;Blackwater Community School|Blackwater=66;Gaelscoil na nDeise=62;Gaelscoil Philib Barun=78;Glor na Mara=72;St Stephen's|Saint Stephens=66;St Saviour's|Saint Saviours=68;Scoil Lorcain=72;St Ursula's|Saint Ursulas=70;Ballygunner|Ballygunner National School=58;Faithlegg|Faithlegg National School=68;Butlerstown|Butlerstown National School=78;Christ Church|Christ Church National School=80;Educate Together|Waterford Educate Together=66;Fenor|Fenor National School=88;Holy Cross|Holy Cross Tramore=76;Our Lady of Good Counsel=88;St Augustine's|Saint Augustines=80;St Mary's|Saint Marys=72;Hogwarts=100;Clown school=100"],
+["Name a chipper, takeaway or fast food spot around Waterford","McDonald's|McDonalds|Maccies|Maccers=10;Supermac's|Supermacs=12;Burger King=18;KFC=18;Domino's|Dominos=18;Apache|Apache Pizza=26;Four Star|Four Star Pizza=30;Subway=32;Chick Chuck=36;Burzza=36;Dooly's|Doolys|Dooleys=38;Abrakebabra|Abra=42;Papa John's|Papa Johns=54;AndChips|And Chips=56;Eddie Rocket's|Eddie Rockets=48;Greggs=88;Zambrero=66;Camile|Camile Thai=70;Boojum=80;A Chinese|Chinese|The Chinese|Chinese takeaway=40;An Indian|Indian|Indian takeaway=52;Kebab shop|Kebab|A kebab=42;The chipper|Chipper=34;Pizza Hut=50;Just Eat|Deliveroo=66;Spice bag place|Spice bag=52;The deli|Deli|Centra|Spar|Circle K|Applegreen=56;Starbucks=58;Costa|Insomnia=62;Sushi place|Sushi=78;Chip van|Burger van|Food truck=72;Vending machine=96;Leftovers|The fridge|Fridge=100"],
+["Name a spot to eat or get coffee in Waterford","McDonald's|McDonalds=16;Supermac's|Supermacs=20;Burzza=18;Momo=24;Bodega=28;Emiliano's|Emilianos=26;Everett's|Everetts=36;Mezze=42;Mara=58;The Granary|Granary|Granary Cafe=46;Old Couch Cafe|Old Couch|The Old Couch=48;Sabai=42;La Boheme=52;Grow HQ|GROW HQ=54;Berfranks|Berfrank's=60;Loko=52;Bellissimo=48;Espresso=56;The Reg|Reg=44;The Gingerman|Gingerman=48;Azzurro=52;The Strand Inn|Strand Inn=52;The Tannery|Tannery=56;Cliff House|The Cliff House=62;Seagull Bakery|Seagull=62;Coach House Coffee|Coach House=56;Mount Congreve=60;Costa|Costa Coffee=30;Starbucks=30;Insomnia=38;Eddie Rocket's|Eddie Rockets=42;Barron's Bakery|Barrons=74;Hickey's Bakery|Hickeys=66;Walsh's Bakery|Walshs=66;Dunnes cafe|Dunnes=66;Ardkeen|Ardkeen Stores=54;Penneys cafe=84;The Book Centre|Book Centre cafe|Book Centre=60;Ikea=94;The deli|Deli|Centra|Circle K|Spar=58;A picnic|Picnic=80;Your nan's|Nan's|My nan's|Home|Mam's=82;The hospital canteen|Hospital canteen|UHW canteen=100;Prison|The prison=100"],
+["Name a pub, bar or nightclub in Waterford","The Reg|Reg=10;Geoff's|Geoffs=12;Kazbar=14;Phil Grimes=26;Davy Mac's|Davy Macs=28;Jordan's|Jordans=30;Tully's|Tullys=26;The Gingerman|Gingerman=26;An Uisce Beatha|Uisce Beatha=34;Factory=28;Electric Avenue=34;Shortt's|Shortts=44;The Munster|Munster Bar|The Munster Bar=42;Muldoon's|Muldoons=36;Henry Downes|Downes=44;Katty Barry's|Katty Barrys=44;Doolan's|Doolans=40;Itty Bitty's|Itty Bittys=48;J&K Walsh|J and K Walsh|JK Walsh=54;Revolution|Revolutions=44;The Woodman|Woodman=58;The Cove|Cove Bar=54;The Spinnaker|Spinnaker=54;Power's|Powers|Powers Bar=54;The Strand Inn|Strand Inn=50;The Haven|Haven Hotel=60;The Vic|Victoria House=54;O'Shea's|O'Sheas=58;The Moorings|Moorings=60;The Lady Belle|Lady Belle=64;Merry's|Merrys=66;The Local|Local=62;Alfie Hale's|Alfie Hales=70;Egan's|Egans=70;The Holy Cross|Holy Cross=70;Mullane's|Mullanes=58;Becketts|Beckett's=62;Wetherspoons|Spoons=74;Ruby's|Rubys|Ruby Lounge=62;Oskar's|Oskars=68;The Forum|Forum=66;The Marine Bar|Marine Bar=82;Mother McHugh's|Mother McHughs=88;Harney's|Harneys=88;The kitchen at a house party|House party|My gaff=95;The shed|My shed|Your da's shed=100"],
+["Name somewhere young people hang out in Waterford","City Square=10;The Apple Market|Apple Market=12;McDonald's|McDonalds=14;Red Square=22;Penneys=30;The Quay|Quay=24;People's Park|The Park|Park|Peoples Park=14;Tramore|Tramore beach|The beach|Beach=18;The cinema|Cinema|Omniplex|Odeon=20;Supermac's|Supermacs=28;KRC|Kingfisher|The gym|Gym=38;Skate park|The skate park=44;Walsh Park|The pitch|GAA pitch|Pitch=48;RSC|The RSC=44;The Greenway|Greenway=38;George's Court|Georges Court=44;Starbucks|Costa|Coffee shop=40;The library|Library|Central Library=62;Bowling|The bowling alley|Bowling alley=52;Splashworld=54;The amusements|Amusements=36;The Reg|Reg=46;The Plaza|Plaza|Bus station|The bus station|Plunkett Station|Train station=62;Bus stop|The bus stop=58;Tesco|Tesco car park|Car park|A car park=52;Dunnes=60;The Viking Triangle|Viking Triangle=58;Cathedral Square|The cathedral steps|Cathedral steps=66;The Mall|Mall=60;Snapchat|Discord|Online|Fortnite=78;Someone's gaff|A gaff|Mate's house|Friend's house=46;Youth club|The youth club=54;Guillamene|The Guillamene=60;Dunmore East|Dunmore=50;The back of a bus|On the bus|The bus=76;Pool hall|Snooker hall|Snooker club=76;Mass|Church=94;The bookies|Bookies=88;Bingo=96;The garda station|Garda station=100;The museum|Museum=100"],
+["Name something you'd get in a chicken fillet roll","Chicken|Chicken fillet|Plain chicken=10;Butter=16;Mayo|Mayonnaise=14;Lettuce=16;Cheese=16;Spicy chicken=22;Onion|Onions|Red onion=30;Sweetcorn|Corn=34;Taco sauce|Taco=32;Tomato|Tomatoes=36;Stuffing=34;Coleslaw=38;Garlic mayo|Garlic sauce=42;Sweet chilli|Sweet chilli sauce=40;Peppers|Pepper=48;Cucumber=50;Ketchup|Red sauce=50;Brown sauce=66;BBQ sauce|Barbecue sauce=52;Wedges|Potato wedges=58;Hash brown|Hash browns=62;Rashers|Bacon=54;Sausage|Sausages=66;Egg|Egg mayo=66;Jalapenos|Jalapeno=60;Pickles|Gherkins=70;Olives=78;Crisps|Tayto|Doritos=68;Buffalo sauce|Hot sauce=58;Spinach|Rocket=78;Relish|Ballymaloe relish=70;Pesto=80;Beetroot=88;Avocado=84;Chips=74;Mustard=82;Salt|Pepper and salt|Salt and pepper=74;Pineapple=92;Jam=100;Nutella=100"],
+["Name something people in Waterford give out about","The weather|Weather|Rain|The rain=10;Parking|Parking tickets|Clampers=14;Traffic=14;The hospital|Hospital|UHW|A and E|Ardkeen hospital=20;Potholes|The roads|Roads=24;Kilkenny|Kilkenny people=28;Cork|Cork people=34;The buses|Buses|The bus|Bus late|Late bus=30;Rent|House prices|Housing=24;The price of a pint|Pints|Price of pints=30;Prices|Cost of living|Money=26;The hurling|Hurling|The hurlers=38;Waterford FC|The soccer|Football=48;The council|Council=34;Taxis|No taxis|Taxi=40;The government|Government|Politicians=40;The airport|No airport|Airport=52;The bridge|Bridge=54;Seagulls|Seagull=56;Empty shops|Shops closing=54;Dublin|The Dubs=48;Tramore road|The Tramore road=62;Winterval traffic|Winterval=56;Bikes|Cyclists=62;Roundabouts|Roundabout=64;The youth|Young people|Teenagers=52;Dog poo|Dog dirt|Dogs=60;Rubbish|Litter|Bins=50;Dubs saying blaa wrong|People saying blaa wrong=84;Dungarvan=74;Their mother in law|Mother in law=82;The university|WIT|SETU=66;Neighbours|The neighbours=56;The price of a blaa|Blaas=80;Tourists=66;Penneys queue|Queues|Queue=66;Wexford|Wexford people=60;Tipperary|Tipp=60;Nothing to do=44;Swans=98;Too much sunshine|The sun|The heat|Too hot=100"],
+["Name something you'd buy in Penneys","Socks=10;Pyjamas|PJs=12;T-shirt|T shirt|T shirts|Tops|Top=14;Jeans=22;Underwear|Knickers|Boxers|Jocks=16;Bras|Bra=30;Leggings|Tights=30;Hoodie|Hoodies|Jumper|Jumpers=22;Christmas jumper=36;Shoes|Runners=28;Slippers=34;Bag|Handbag=36;Candles|Candle=36;Makeup|Lashes|Fake lashes=40;Fake tan|Tan=48;Jewellery|Earrings=46;Bed sheets|Duvet cover|Bedsheets|Duvet=42;Pillow|Cushion|Cushions=50;Blanket|Throw=48;Coat|Jacket=36;Dress|Dresses=30;Hat|Beanie=48;Gloves=54;Scarf=56;Sunglasses=54;Bikini|Swimsuit|Togs=48;Flip flops|Sandals=54;Towels|Towel=56;Baby clothes|Babygrow=52;Hair bobbins|Bobbins|Hair ties=60;Water bottle|Cup|Mug=64;Phone case|Phone charger|Charger=68;Belt=66;Umbrella=74;Sweets|Chocolate=68;Picture frame|Photo frame=76;Suitcase=72;Dog bed|Dog clothes|Dog jumper=84;Tie=86;Halloween costume|Costume=66;Paper bag|The paper bag|Brown bag=80;Something you didn't need|Stuff you don't need=92;Toothbrush=90;A gift card|Gift card|Voucher=78;Milk|Bread=100"],
+["Name something you'd see in town on a Saturday night","Drunk people|Drunk person|People drunk=10;Taxis|Taxi=14;The guards|Guards|Gardai|Garda=18;A fight|Fight|Fights|People fighting=16;Someone getting sick|Vomit|Someone puking|Puke=24;Bouncers|Bouncer=26;Queue for the chipper|Chipper|Chips|Curry chips=28;Girls in heels|High heels|Heels|Someone carrying their heels=32;Someone crying|People crying|Crying girl=36;A hen party|Hen party|Hens=36;Stag party|Stag=42;Kebab|Kebabs=42;The taxi queue|Taxi queue|Queues|Queue=38;Students=42;Live music|A band|Band|Buskers|Busker=46;Broken glass|Broken bottles|Glass=52;Couple arguing|A couple fighting|Couples arguing=48;People shifting|Shifting|Couple shifting=46;Smokers|Smoking area|Vapes=48;Ambulance=54;Someone asleep on a bench|Person asleep|Someone asleep=58;A lost shoe|Lost shoe|One shoe=66;Lost phone|Someone who lost their phone=66;Your ex|My ex|An ex=60;Someone singing|Singing|People singing=46;Seagulls|Seagull=64;Your teacher|A teacher|My teacher=76;Traffic cone|Cone|Someone with a traffic cone=70;Shopping trolley|Trolley=76;Your boss|My boss=78;Someone from school=56;Your da|My da|My dad|Your dad=78;Rickshaw=84;Fox|A fox=88;A Viking|Viking=92;Your nan|My nan|Granny=94;Nun|A nun|Priest|A priest=100;A sober person|Sober person|Someone sober=100"],
+["Name something in every Irish kitchen","Kettle=10;Teabags|Tea|Barry's Tea|Lyons Tea=12;Fridge=14;Potatoes|Spuds=22;Bread|Brennans bread=22;Butter|Kerrygold=22;Milk=20;Cooker|Oven|Hob=18;Toaster=20;Microwave=22;Table|Chairs=26;Sink=24;Press|Presses|Cupboards|Cupboard=32;Biscuits|Biscuit tin=34;Bag of bags|Bag full of bags|Plastic bags|Bags for life=36;The junk drawer|Junk drawer|Random drawer|Drawer=42;Ketchup|Red sauce=42;Tea towel|Tea towels=36;Washing machine=36;Dishwasher=32;Bin=32;Air fryer=30;Cutlery|Forks|Knives|Spoons|Spoon=28;Pots|Pans|Frying pan=30;Mugs|Cups|Cup=26;Dead batteries|Batteries=66;Takeaway menus|Menus|Menu=60;Gravy|Bisto=48;Salt|Pepper|Salt and pepper=36;Sugar=36;Flahavan's|Porridge|Oats=50;Wooden spoon=52;Tin foil|Foil|Cling film=54;Calendar=58;Fridge magnets|Magnets=52;Tupperware with no lid|Tupperware|Lunchboxes|Butter tub=54;Washing up liquid|Fairy liquid=50;Dog|The dog=68;Holy picture|Sacred Heart|Sacred Heart picture|Holy water=70;Mam|The mammy|Mammy=64;Radio=60;Candle|Birthday candles=74;Sellotape=80;Screwdriver=84;Nail file=95;Takeaway soy sauce|Sauce sachets|Ketchup sachets=78;Rolling pin=62;Fondue set=100;A clean oven|Clean oven=100"]
+];
+const QS=DATA.map(([q,s])=>({q,a:s.split(';').map(t=>{const i=t.lastIndexOf('=');const n=t.slice(0,i).split('|');return{n:n[0],k:n.map(norm),s:+t.slice(i+1)}})}));
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/['’.]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/^(the|a|an|some) (?=\w)/,'')}
+function lev(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+function find(Q,raw){
+  const v=norm(raw);if(!v)return null;
+  let hit=Q.a.find(a=>a.k.includes(v));if(hit)return{hit};
+  const last=v.includes(' ')||v.length<4?[]:Q.a.filter(a=>a.k.some(k=>k.includes(' ')&&k.split(' ').pop()===v));
+  if(last.length===1)return{hit:last[0]};
+  if(last.length>1)return{which:last};
+  let best=null,bd=9;
+  for(const a of Q.a)for(const k of a.k){if(k.length<5)continue;const max=k.length>=9?2:1,d=lev(v,k);if(d<=max&&d<bd){bd=d;best=a}}
+  if(best)return{hit:best};
+  let bl=0;for(const a of Q.a)for(const k of a.k)if(k.length>=5&&k.length>bl&&(' '+v+' ').includes(' '+k+' ')){bl=k.length;best=a}
+  return best?{hit:best}:null;
+}
+const tier=s=>s>=95?['One in a krillion!','#ffe04d']:s>=80?['Deep cut','#d79bff']:s>=60?['Rare catch','#6ff0d0']:s>=40?['Decent splash','#8fd8ff']:s>=21?['Paddling','#cfe9ff']:['Floating like a stale blaa','#ffd98a'];
+const zones=[[0,'The Quay'],[250,'Suir Shallows'],[900,'Dunmore Drop'],[1800,'Copper Coast Canyon'],[3000,'Viking Graveyard'],[4300,'The Crystal Caves'],[5600,'The Déise Deep'],[6600,'Home of the Krillion']];
+
+/* ---------- Sound ---------- */
+let AC,mute=false;
+function tone(f,t=.12,type='square',v=.06,to){if(mute)return;try{AC=AC||new (window.AudioContext||webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+t);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+t);o.connect(g).connect(AC.destination);o.start();o.stop(n+t)}catch(e){}}
+const seq=(a,gap=90,type)=>a.forEach((f,i)=>setTimeout(()=>tone(f,.16,type),i*gap));
+
+/* ---------- 3D sea ---------- */
+const $=s=>document.querySelector(s),cv=$('#sea'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:false});
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.1,220);
+S.fog=new THREE.Fog(0x8fd8ff,30,95);
+const hemi=new THREE.HemisphereLight(0xffffff,0x3a6ea8,2.2),sun=new THREE.DirectionalLight(0xfff1c9,2);sun.position.set(-10,30,20);
+const lamp=new THREE.PointLight(0xffe9b0,0,40,1.2);S.add(hemi,sun,lamp);
+const M={};const mat=(c,e)=>M[c+'_'+(e||0)]??=new THREE.MeshLambertMaterial({color:c,emissive:e||0,flatShading:true});
+const B=(g,x,y,z,w,h,d,c,e)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c,e));m.position.set(x,y,z);g.add(m);return m};
+const C=(g,x,y,z,r,r2,h,c,n=10,e)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r2,h,n),mat(c,e));m.position.set(x,y,z);g.add(m);return m};
+const SC=.05;            // world units per metre
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
+function resize(){const w=innerWidth,h=innerHeight,k=Math.max(2,Math.round(Math.min(w,h)/260));R.setPixelRatio(1);R.setSize(Math.ceil(w/k),Math.ceil(h/k),false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+
+// Waterford quayside
+const city=new THREE.Group();S.add(city);
+B(city,0,.2,-22,90,3,10,0x8d8f98);B(city,0,1.75,-17.2,90,.3,.8,0xd8dbe2);
+const facade=[0xf3d9a4,0xd98f7a,0xa9c8d8,0xeee6d5,0xc9b0d0,0xb7cfa6,0xe8b866,0xd9e3ea];
+for(let i=0,x=-40;x<40;i++){const w=rnd(3,4.4),h=rnd(5,8.5);if(x<4||x>13){B(city,x+w/2,1.7+h/2,-23,w-.1,h,4,facade[i%8]);B(city,x+w/2,1.9+h,-23,w,.5,4.2,0x4c5262);
+ for(let r=0;r<3;r++)for(let c=0;c<3;c++)B(city,x+w*(c+.5)/3,3.4+r*(h-2)/3,-20.95,.55,.9,.1,(r+c+i)%3?0x2c3f63:0xffe08a,(r+c+i)%3?0:0x9a7a20)}x+=w}
+C(city,8.5,5.4,-20,3,3.3,8,0xa7a196,12);C(city,8.5,9.7,-20,3.3,3.1,.8,0x8b857b,12);C(city,8.5,11.3,-20,.1,2.8,2.6,0x545b69,12);
+[[7.3,6],[9.6,6],[8.4,8]].forEach(p=>B(city,p[0],p[1],-17,.4,1.1,.5,0x232a3a)); // Reginald's Tower
+B(city,-14,10,-28,3,12,3,0xd9d4c8);C(city,-14,19,-28,.05,2,6,0x6d7688,4);     // cathedral spire
+const ship=new THREE.Group();ship.position.set(-9,1,-9);city.add(ship);        // Viking longship on the water
+B(ship,0,0,0,9,1.1,2.2,0x7a4a26);B(ship,-5,1,0,1.2,2.4,.8,0x7a4a26);B(ship,-5.6,2.3,0,1.2,.8,.8,0x8d5a30);B(ship,5,1,0,1.2,2.4,.8,0x7a4a26);B(ship,0,3.6,0,.3,6,.3,0x553217);
+for(let i=0;i<5;i++)B(ship,-2+i,4.4,.1,1,3,.1,i%2?0xffffff:0x1f6fe0);for(let i=0;i<6;i++){const s=C(ship,-3+i*1.2,.6,1.2,.5,.5,.15,i%2?0xffd98a:0xff5c4d,10);s.rotation.x=Math.PI/2}
+for(let i=0;i<9;i++)B(city,rnd(-40,40),rnd(14,24),rnd(-50,-34),rnd(5,10),1.4,3,0xffffff);
+const water=new THREE.Mesh(new THREE.PlaneGeometry(200,90,50,22),new THREE.MeshLambertMaterial({color:0x2a7fe0,transparent:true,opacity:.82,side:2,flatShading:true}));water.rotation.x=-Math.PI/2;water.position.set(0,0,10);S.add(water);
+
+// Cliff walls, copper streaked, all the way down
+{const n=1500,im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({flatShading:true}),n),o=new THREE.Object3D(),c=new THREE.Color();
+ for(let i=0;i<n;i++){const y=-2-(i/n)*365,side=i%7===2?2:i%2,cop=Math.random()<.12;
+  o.position.set(side===2?rnd(-26,26):(side?1:-1)*rnd(17,25),y+rnd(-2,2),side===2?rnd(-34,-27):rnd(-20,2));o.scale.set(rnd(3,7),rnd(2,6),rnd(3,7));o.updateMatrix();im.setMatrixAt(i,o.matrix);
+  c.setHSL(cop&&side!==2?.06:.6,cop&&side!==2?.65:.45,cop&&side!==2?.4:.3-.14*i/n);im.setColorAt(i,c)}S.add(im)}
+const crit=[];
+function creature(d,x,z,build,mv){const g=new THREE.Group();build(g);g.position.set(x,-d*SC,z);S.add(g);crit.push({g,x,y:-d*SC,mv:mv||(()=>{}),p:Math.random()*9});return g}
+const swim=(sp,r)=>(c,t)=>{const a=t*sp+c.p;c.g.position.x=c.x+Math.sin(a)*r;c.g.position.y=c.y+Math.sin(a*2.3)*.4;c.g.rotation.y=Math.cos(a)>0?0:Math.PI};
+const fish=(col,k=1)=>g=>{B(g,0,0,0,1.2*k,.6*k,.35*k,col);B(g,-.8*k,0,0,.45*k,.8*k,.2*k,col);B(g,.4*k,.1*k,.2*k,.14*k,.14*k,.05,0x04142c)};
+for(let i=0;i<70;i++)creature(rnd(60,5200),rnd(-9,9),rnd(-14,-2),fish(pick([0x8fd8ff,0xffb35c,0xff7d7d,0xd7e4ee,0x6ff0d0,0xffe04d]),rnd(.6,1.6)),swim(rnd(.15,.5),rnd(4,10)));
+for(let i=0;i<3;i++)creature([180,420,760][i],0,-6,g=>{B(g,0,0,0,3,1.2,1.1,0x66707e);B(g,1.8,.4,0,1,.9,.9,0x747f8e);B(g,2.1,.6,.46,.18,.18,.05,0);B(g,-1.8,0,0,.9,.2,1.4,0x565f6c)},swim(.3,8)); // seals
+creature(1250,-8,-9,g=>{C(g,0,0,0,1.6,2,7,0xe9edf2,8);B(g,0,5.4,0,2,3.6,1.3,0x2a4fae);B(g,0,8,0,1,1.1,1,0xf0b99a);B(g,0,8.8,0,1.4,.4,1.3,0xffffff);const a=B(g,2,6.6,0,2.8,.6,.6,0xff5c4d);a.rotation.z=.15}); // the Metal Man, sunk
+creature(2100,8,-10,g=>{for(let i=0;i<14;i++)B(g,rnd(-4,4),rnd(-3,3),rnd(-1,2),rnd(.6,2),rnd(.6,2),1,pick([0xc9713a,0xe08a4a,0x3f9f86]),0x3a1a08)});
+creature(3300,-5,-11,g=>{const w=ship.clone();w.scale.setScalar(1.7);w.rotation.z=.35;g.add(w);for(let i=0;i<8;i++)B(g,rnd(-7,7),rnd(-4,-2),rnd(0,4),.6,.6,.6,0xffd23d,0x8a6200)}); // wreck and gold
+creature(3750,7,-8,g=>{for(let i=0;i<3;i++){const h=new THREE.Group();B(h,0,0,0,.35,4,.3,0xd9b27a);B(h,.4,-2.2,0,1.3,1.2,.3,0xd9b27a);h.position.set(i*2-2,0,i);h.rotation.z=i-.8;g.add(h)}});
+for(let i=0;i<46;i++)creature(rnd(4250,6500),(i%2?1:-1)*rnd(7,15),rnd(-14,-3),g=>{for(let k=0;k<4;k++){const h=rnd(1.5,5),c=C(g,rnd(-1,1),h/2-1,rnd(-1,1),.05,.6,h,pick([0x9be8ff,0xd6f6ff,0xb79bff]),5,pick([0x2a86b8,0x3b5fc0,0x5a3ab0]));c.rotation.z=rnd(-.6,.6)}},(c,t)=>{c.g.rotation.y=t*.15+c.p});
+creature(5000,0,-12,g=>{C(g,0,0,0,3,2.4,2.4,0xf1dfb8,8);C(g,0,1.4,0,2.4,3,.6,0xfff6e2,8);B(g,-1,.4,2.6,.6,.6,.3,0x04142c);B(g,1,.4,2.6,.6,.6,.3,0x04142c);B(g,0,-.5,2.6,1.6,.3,.3,0xb0473a)},(c,t)=>{c.g.position.x=Math.sin(t*.3)*8;c.g.rotation.z=Math.sin(t)*.2}); // the Great Blaa
+for(let i=0;i<60;i++)creature(rnd(6300,7050),rnd(-11,11),rnd(-13,-1),g=>{B(g,0,0,0,.7,.25,.25,0xff8f7a,0x8a2a18);B(g,.45,.15,0,.2,.2,.2,0xffd0c0,0x8a2a18)},swim(rnd(.3,.9),rnd(2,6)));
+creature(7050,0,-13,g=>{for(let i=0;i<7;i++){const s=B(g,-3+i*1.2,Math.sin(i*.5)*1.6,0,1.3,2.6-i*.18,2,0xff7d5c,0x5a1a08);s.rotation.z=.3-i*.1}B(g,-4,1.2,.9,.6,.6,.4,0x04142c);C(g,-3.6,2.6,0,1.1,.9,1,0xffd23d,6,0x8a6200);for(let i=0;i<5;i++)B(g,-1.5+i,-1.8,0,.2,1.8,.2,0xff7d5c,0x5a1a08)},(c,t)=>{c.g.position.y=c.y+Math.sin(t)*.7}); // Krillion king
+// bubbles
+const bub=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:0xdff6ff,size:.32,transparent:true,opacity:.8}));
+const bp=new Float32Array(240*3);for(let i=0;i<240;i++){bp[i*3]=rnd(-14,14);bp[i*3+1]=rnd(-14,14);bp[i*3+2]=rnd(-12,4)}bub.geometry.setAttribute('position',new THREE.BufferAttribute(bp,3));S.add(bub);
+
+function makeSub(col){const g=new THREE.Group();C(g,0,0,0,1.5,1.2,1.1,0xf3dfb6,10);C(g,0,.7,0,1.05,1.5,.45,0xfffaf0,10);C(g,0,-.1,0,1.56,1.56,.28,col,10);
+ const w=C(g,0,.05,1.35,.55,.55,.3,0xffd23d,10);w.rotation.x=Math.PI/2;const w2=C(g,0,.05,1.45,.4,.4,.3,0x8fe6ff,10,0x2a86b8);w2.rotation.x=Math.PI/2;
+ B(g,.3,1.4,0,.22,1,.22,col);B(g,.5,1.9,0,.6,.24,.24,col);B(g,-1.6,0,0,.5,.3,.3,0x7a8494);const p=B(g,-1.9,0,0,.12,1.3,.3,0x4c5262);g.userData.p=p;S.add(g);return g}
+
+/* ---------- Game state ---------- */
+const COL=['#ff7d6b','#ffe04d','#6ff0d0','#8fb8ff','#ff9be0','#b6f06f','#ffb35c','#d0a5ff'];
+let P=[],G=null,camY=5,shake=0,phase='menu';
+const On={mode:null,tx:null,peers:[],n:0,done:{},code:''};
+let names=['Player 1','Player 2'];try{names=JSON.parse(localStorage.krillNames)||names}catch(e){}
+function drawNames(){if(On.mode==='host')return lobby();$('#addp').hidden=false;$('#go').disabled=false;$('#plist').innerHTML='';names.forEach((n,i)=>{const r=document.createElement('div');r.className='prow';r.innerHTML=`<span class="sw" style="background:${COL[i]}"></span><input class="form-control" id="pn${i}" maxlength="14" aria-label="Player ${i+1} name"><button type="button" class="x" aria-label="Remove player ${i+1}">×</button>`;const inp=r.querySelector('input');inp.value=n;inp.oninput=()=>{names[i]=inp.value;save()};inp.onfocus=()=>inp.select();r.querySelector('.x').onclick=()=>{if(names.length>1){names.splice(i,1);drawNames();save()}};$('#plist').append(r)});$('#addp').disabled=names.length>=8}
+const save=()=>{try{localStorage.krillNames=JSON.stringify(names)}catch(e){}};
+$('#addp').onclick=()=>{names.push('Player '+(names.length+1));drawNames();save();const i=$('#pn'+(names.length-1));i.focus()};
+$('#snd').onclick=()=>{mute=!mute;$('#snd').textContent=mute?'Sound off':'Sound on'};
+$('#go').onclick=start;
+const show=id=>['setup','between','end','pad'].forEach(s=>$('#'+s).classList.toggle('on',s===id));
+
+function start(){
+  P.forEach(p=>S.remove(p.sub));
+  const seats=On.mode==='host'?On.peers.filter(p=>p.live&&p.name).slice(0,8).map(p=>[String(p.name).slice(0,14),p.pid]):names.map(n=>[n,null]);if(!seats.length){phase='menu';$('#hud').classList.remove('on');show('setup');return drawNames()}
+  P=seats.map(([n,pid],i)=>({n:n.trim()||'Player '+(i+1),pid,c:COL[i],d:0,shown:0,best:null,log:[]}));
+  P.forEach((p,i)=>{p.sub=makeSub(new THREE.Color(p.c).getHex());p.off=(i-(P.length-1)/2)*Math.min(3.6,20/P.length)});
+  let used=[];try{used=JSON.parse(localStorage.krillUsed2)||[]}catch(e){}
+  const n=+$('#rounds').value;let pool=QS.map((_,i)=>i).filter(i=>!used.includes(i));if(pool.length<n){used=[];pool=QS.map((_,i)=>i)}
+  for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
+  const qs=pool.slice(0,n);try{localStorage.krillUsed2=JSON.stringify(used.concat(qs))}catch(e){}
+  G={qs,r:0,t:0,taken:new Map(),secs:+$('#secs').value};show();$('#hud').classList.add('on');phase='play';seq([392,494,587,784]);turn();
+}
+const order=()=>P.map((_,i)=>P[(i+G.r)%P.length]);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function chips(){const cur=G.cur;$('#top').innerHTML=`<span class="chip">Prompt ${Math.min(G.r+1,G.qs.length)} of ${G.qs.length}</span>`+P.map(p=>`<span class="chip ${p===cur?'now':''}" style="--c:${p.c}">${esc(p.n)} ${p.d}m</span>`).join('');
+  $('#gauge').innerHTML=P.map(p=>`<i style="--c:${p.c};top:${Math.min(98,2+p.d/(G.qs.length*1000)*96)}%">${esc(p.n.slice(0,8))}</i>`).join('')}
+let tick;
+function turn(){
+  const p=G.cur=order()[G.t],Q=QS[G.qs[G.r]];G.tries=2;G.busy=false;chips();
+  $('#ask').hidden=false;$('#who').textContent=P.length>1?p.n+"'s turn":'Your dive';$('#q').textContent=Q.q;$('#ans').value='';$('#ans').disabled=$('#dive').disabled=false;
+  $('#msg').textContent=G.taken.size?'Taken: '+[...G.taken.values()].join(', '):'';$('#vote').hidden=true;$('#vote').innerHTML='';
+  On.n=Date.now();G.vote=false;$('#ask').classList.toggle('rem',!!p.pid);if(p.pid){$('#msg').textContent='Answer on your phone.'+($('#msg').textContent?' '+$('#msg').textContent:'')}else if(matchMedia('(hover:hover)').matches)$('#ans').focus();G.until=G.secs?Date.now()+G.secs*1000:0;pub();
+  clearInterval(tick);let left=G.secs*10;$('#timer').style.visibility=G.secs?'visible':'hidden';$('#timer b').style.width='100%';
+  if(G.secs)tick=setInterval(()=>{if(G.busy)return;left--;$('#timer b').style.width=left/(G.secs*10)*100+'%';if(left<=50&&left%10===0)tone(880,.05);if(left<=0){clearInterval(tick);result(null,'Out of time')}},100);
+}
+$('#ask').onsubmit=e=>{e.preventDefault();submit($('#ans').value.trim());pub()};
+$('#skipP').onclick=()=>{if(!G.busy)result(null,'Skipped')};
+function submit(raw){
+  if(G.busy)return;if(!raw)return;G.vote=false;$('#vote').hidden=true;const Q=QS[G.qs[G.r]],f=find(Q,raw);
+  if(f?.which){$('#msg').textContent='Which one? '+f.which.map(a=>a.n).join(' or ');tone(300);return}
+  if(f?.hit){if(G.taken.has(f.hit.n)){$('#msg').textContent=f.hit.n+' is already taken. Try something else.';tone(220);$('#ans').select();return}return result(f.hit)}
+  G.tries--;tone(180,.25,'sawtooth');
+  $('#msg').textContent=`"${raw}" isn't on my list. `+(G.tries?'Have another go, or let the room decide.':'Last chance: let the room decide.');
+  G.vote=true;const v=$('#vote');v.hidden=false;v.innerHTML='<button type="button" class="btn-px alt">Room says it counts</button><button type="button" class="btn-px">'+(G.tries?'Try again':'Give up')+'</button>';
+  v.children[0].onclick=()=>{const k=norm(raw);if([...G.taken.values()].some(x=>norm(x)===k)){$('#msg').textContent='That one is already taken.';return}result({n:raw,s:80})};
+  v.children[1].onclick=()=>{if(G.tries){v.hidden=true;$('#msg').textContent='';$('#ans').value='';G.vote=false;$('#ans').focus();pub()}else result(null,'Not on the list')};
+}
+function result(a,why){
+  if(G.busy)return;G.busy=true;clearInterval(tick);const p=G.cur;$('#ans').disabled=$('#dive').disabled=true;$('#ans').blur();$('#ask').hidden=true;
+  const s=a?a.s:0,[t,c]=a?tier(s):[why,'#ff8f85'];p.d+=s*10;p.log.push({q:QS[G.qs[G.r]].q,a:a?a.n:why,s});if(a){G.taken.set(a.n,a.n);if(!p.best||s>p.best.s)p.best=a}
+  $('#pop h2').textContent=a?a.n:t;$('#pop h2').style.color='#fff';$('#pop p').textContent=a?'How deep does it go?':'You stay at '+p.d+'m';$('#pop').classList.add('on');pub('dive');
+  if(!a){seq([300,220,150],140,'sawtooth');return setTimeout(next,1900)}
+  tone(500,.5,'sine',.1,120);const from=p.shown,dur=calm?500:1000+s*32,t0=performance.now();let lastT=0;
+  (function run(){const k=Math.min(1,(performance.now()-t0)/dur),e=1-Math.pow(1-k,2.2);p.shown=from+(p.d-from)*e;
+    if(performance.now()-lastT>110){lastT=performance.now();tone(620-420*e+(s>80?e*300:0),.06,'triangle',.05)}
+    if(k<1)return setTimeout(run,16);
+    p.shown=p.d;$('#pop h2').style.color=c;$('#pop h2').textContent=t;$('#pop p').textContent=`${a.n}: +${s*10}m`;chips();pub('dive');
+    if(s>=95){shake=calm?0:1.4;$('#flash').animate([{opacity:.9},{opacity:0}],{duration:700,easing:'steps(6)'});seq([523,659,784,1046,784,1046,1318,1568],110)}else if(s>=60){shake=calm?0:.4;seq([523,659,880])}else seq([330,392]);
+    setTimeout(next,s>=95?3200:2000)})();
+}
+function next(){$('#pop').classList.remove('on');G.t++;if(G.t<P.length)return turn();
+  const Q=QS[G.qs[G.r]],rare=[...Q.a].filter(a=>!G.taken.has(a.n)).sort((a,b)=>b.s-a.s),easy=rare.filter(a=>a.s<=20).slice(0,3);
+  const last=G.r===G.qs.length-1;$('#between .panel').innerHTML=`<h2 style="font-size:36px">What you left on the seabed</h2><p class="my-2">${esc(Q.q)}</p><div>${rare.slice(0,9).map(a=>`<span class="tag ${a.s>=95?'k':''}">${esc(a.n)} ${a.s*10}m</span>`).join('')}</div>${easy.length?`<p class="mt-2 mb-0">Nobody even said ${easy.map(a=>esc(a.n)).join(', ')}.</p>`:''}<div class="my-3">${board()}</div><button class="btn-px" id="nx">${last?'See who won':'Next prompt'}</button>`;
+  G.cur=null;On.n=Date.now();G.left=[Q.q,rare.slice(0,9).map(a=>[a.n,a.s])];pub('between');show('between');$('#nx').focus();$('#nx').onclick=()=>{show();G.r++;G.t=0;G.taken=new Map();last?finish():turn()}}
+const board=()=>[...P].sort((a,b)=>b.d-a.d).map((p,i)=>`<div class="lead"><span class="sw" style="background:${p.c};width:28px;height:28px"></span><b>${i+1}. ${esc(p.n)}</b><span>${p.d}m</span></div>`).join('');
+function finish(){const w=[...P].sort((a,b)=>b.d-a.d),tie=w.filter(p=>p.d===w[0].d);phase='end';G.cur=w[0];seq([523,523,523,698,880,784,880,1046],150);
+  $('#end .panel').innerHTML=`<h2 style="font-size:44px;color:var(--blaa)">${P.length===1?`You reached ${w[0].d}m`:tie.length>1?tie.map(p=>esc(p.n)).join(' and ')+' tie at the bottom':esc(w[0].n)+' is deepest in the Déise'}</h2><p class="my-2">Final zone: ${zoneAt(w[0].d)}</p>${board()}<h3 class="mt-3 mb-1">Best catches</h3>${P.filter(p=>p.best).map(p=>`<span class="tag">${esc(p.n)}: ${esc(p.best.n)} (${tier(p.best.s)[0].toLowerCase()})</span>`).join('')}<div class="d-flex gap-2 mt-3 flex-wrap"><button class="btn-px" id="again">Play again</button><button class="btn-px alt" id="menu">Change players</button></div>`;
+  On.n=Date.now();G.fin=$('#end h2').textContent;pub('end');show('end');$('#again').onclick=start;$('#menu').onclick=()=>{G=null;P.forEach(p=>S.remove(p.sub));P=[];phase='menu';$('#hud').classList.remove('on');show('setup');drawNames();pub()}}
+const zoneAt=d=>zones.filter(z=>d>=z[0]).pop()[1];
+
+/* ---------- Phones: the TV runs the game, each phone only sends its answers (see party-net.js) ---------- */
+function pub(ph){if(On.mode!=='host')return;ph=ph||(G?'turn':'lobby');const lead=[...P].sort((a,b)=>b.d-a.d).map(p=>[p.n,COL.indexOf(p.c),p.d]);
+  for(const x of On.peers){const me=P.findIndex(p=>p.pid===x.pid);if(ph==='lobby'||!G||me<0){On.tx.send(x.pid,{ph:G?'late':'lobby'});continue}
+   const c=G.cur,mine=c===P[me];On.tx.send(x.pid,{ph,n:On.n,me,mine,who:c?.n,q:QS[G.qs[G.r]]?.q,r:[G.r+1,G.qs.length],msg:ph==='turn'?$('#msg').textContent.replace('Answer on your phone.','').trim():'',vote:!!G.vote,tries:G.tries,left:ph==='turn'&&G.until?Math.max(0,G.until-Date.now()):0,secs:G.secs,pop:[$('#pop h2').textContent,$('#pop p').textContent],lead,lost:ph==='between'?G.left:0,last:G.r===G.qs.length-1,fin:G.fin})}}
+function lobby(){const on=On.peers.filter(p=>p.live&&p.name).slice(0,8);$('#addp').hidden=true;$('#go').disabled=!on.length;$('#plist').innerHTML=`<div class="d-flex gap-3 align-items-center mb-2 flex-wrap"><div><div>Game code</div><div class="px" style="font-size:64px;line-height:1;color:var(--blaa)">${On.code}</div></div><div id="qr" style="width:140px"></div></div><p class="mb-2">Scan it with a phone camera, or open this page and tap "Join with a code".</p>`+(on.map((p,i)=>`<div class="lead"><span class="sw" style="background:${COL[i]};width:28px;height:28px"></span><b>${esc(String(p.name).slice(0,14))}</b></div>`).join('')||'<p><b>Nobody has joined yet.</b></p>');if(On.svg)$('#qr').innerHTML=On.svg;else PartyNet.qr($('#qr'),On.code).then(()=>On.svg=$('#qr')?.innerHTML)}
+function heard(ps){const was=On.peers.length;On.peers=ps;if(!G){lobby();return pub()}if(ps.length!==was)pub($('#between').classList.contains('on')?'between':$('#end').classList.contains('on')?'end':G.busy?'dive':'turn');
+  for(const x of ps){const c=x.cmd;if(!c||c.n!==On.n||c.i===On.done[x.pid]||!P.some(p=>p.pid===x.pid))continue;On.done[x.pid]=c.i;
+   if(c.k==='next'){$('#between').classList.contains('on')?$('#nx').click():$('#end').classList.contains('on')&&$('#again').click();return}
+   if(G.busy||G.cur?.pid!==x.pid)continue;if(c.k==='a')submit(String(c.a||'').trim().slice(0,60));else if(G.vote&&(c.k==='vote'||c.k==='retry'))$('#vote').children[c.k==='vote'?0:1].click();if(!G.busy)pub();return}}
+$('#hostB').onclick=async()=>{const b=$('#hostB');if(On.mode){On.tx.close();On.mode=null;On.svg='';b.textContent='Play on phones, this screen is the TV';$('#joinB').hidden=false;return drawNames()}b.disabled=true;b.textContent='Connecting';try{On.tx=await PartyNet.host('krillion',{onPeers:heard});On.code=On.tx.code;On.mode='host';On.peers=[];$('#joinB').hidden=true;b.textContent='Stop using phones';drawNames()}catch(e){b.textContent="Couldn't connect. Tap to try again"}b.disabled=false};
+const pd=h=>{$('#pad .panel').innerHTML=h};let pst=null,sent=0,pt_;
+const cmd=(k,a)=>{sent=pst.n;On.tx.set({cmd:{n:pst.n,i:Date.now(),k,a}})};
+function joinForm(c=''){show('pad');pd(`<h1>Join the dive</h1><form id="jf" class="mt-3"><label for="jc">Game code</label><input id="jc" class="form-control mb-2" maxlength="4" autocomplete="off" autocapitalize="characters" style="font-size:32px;letter-spacing:.2em;text-transform:uppercase" value="${c}"><label for="jn">Your name</label><input id="jn" class="form-control mb-3" maxlength="14"><button class="btn-px w-100 mb-2">Join</button><button class="btn-px alt w-100" type="button" id="jb">Back</button></form><p id="jm" class="mt-2" aria-live="polite"></p>`);
+  try{$('#jn').value=localStorage.krillMe||''}catch(e){}if(c)$('#jn').focus();$('#jb').onclick=()=>{On.tx?.close();On.tx=On.mode=null;show('setup')};
+  $('#jf').onsubmit=async e=>{e.preventDefault();const code=$('#jc').value.trim().toUpperCase(),n=$('#jn').value.trim();if(!/^[A-Z]{4}$/.test(code)||!n){$('#jm').textContent='Type the four letter code and your name.';return}try{localStorage.krillMe=n}catch(x){}$('#jm').textContent='Connecting';On.tx?.close();On.mode='guest';
+   try{On.tx=await PartyNet.join('krillion',code,{hello:{name:n},onData:padShow,onState:v=>{const t={off:'Connection lost. Trying again.',nohost:'No game with that code yet. Check the code.',bye:'The TV has closed the game.',on:''}[v],m=$('#jm');if(m)m.textContent=t}})}catch(x){$('#jm').textContent="Couldn't connect. Check your internet and try again."}}}
+$('#joinB').onclick=()=>joinForm();
+function padShow(d){if(On.mode!=='guest'||!d)return;const old=pst;pst=d;show('pad');const keep=$('#pa')?.value||'',foot='<p id="jm" class="mt-2 mb-0" aria-live="polite"></p>';
+  if(d.ph==='lobby'||d.ph==='late')return pd(`<h1>You're in</h1><p class="my-2">${d.ph==='late'?'A game is already going. You can join the next one.':'Keep this page open. The dive starts here when the TV is ready.'}</p>`+foot);
+  const top=`<div class="px" style="color:var(--blaa)">Prompt ${+d.r[0]} of ${+d.r[1]}</div>`,lead='<div class="mt-3">'+d.lead.map((p,i)=>`<div class="lead"><span class="sw" style="background:${COL[p[1]]};width:28px;height:28px"></span><b>${i+1}. ${esc(String(p[0]))}</b><span>${+p[2]}m</span></div>`).join('')+'</div>';
+  if(d.ph==='turn'&&d.mine){const same=old&&old.ph==='turn'&&old.mine&&old.n===d.n;pd(top+`<h2 style="font-size:30px" class="my-2">${esc(d.q)}</h2><form id="pf"><input id="pa" class="form-control mb-2" placeholder="Type your answer" aria-label="Your answer" maxlength="60" autocomplete="off" ${d.vote?'disabled':''}>${d.vote?'':'<button class="btn-px w-100">Dive</button>'}</form><p class="my-2">${esc(d.msg)}</p>${d.vote?`<button class="btn-px alt w-100 mb-2" id="pv">Room says it counts</button><button class="btn-px w-100" id="pr">${d.tries?'Try again':'Give up'}</button>`:''}${d.secs?'<div id="ptm" style="height:14px;background:#04142c"><b style="display:block;height:100%;background:var(--blaa)"></b></div>':''}`+foot);
+   $('#pf').onsubmit=e=>{e.preventDefault();const v=$('#pa').value.trim();if(v)cmd('a',v)};if(d.vote){$('#pv').onclick=()=>cmd('vote');$('#pr').onclick=()=>cmd('retry')}else{if(same)$('#pa').value=keep;$('#pa').focus()}if(!same){try{navigator.vibrate?.(150)}catch(e){}seq([523,784])}
+   clearInterval(pt_);const end=Date.now()+d.left;if(d.secs)pt_=setInterval(()=>{const b=$('#ptm b');if(!b)return clearInterval(pt_);b.style.width=Math.max(0,(end-Date.now())/(d.secs*10))+'%'},100);return}
+  if(d.ph==='turn')return pd(top+`<h2 style="font-size:30px" class="my-2">${esc(d.q)}</h2><p>${esc(d.who)} is answering. Think of yours, and don't say it out loud.</p>`+lead+foot);
+  if(d.ph==='dive')return pd(top+`<h2 style="font-size:36px" class="my-2">${esc(d.pop[0])}</h2><p>${esc(d.pop[1])}</p>`+foot);
+  if(d.ph==='between'){pd(`<h2 style="font-size:30px">What you all missed</h2><p class="my-2">${esc(d.lost[0])}</p><div>${d.lost[1].map(a=>`<span class="tag ${a[1]>=95?'k':''}">${esc(String(a[0]))} ${+a[1]*10}m</span>`).join('')}</div>`+lead+`<button class="btn-px w-100 mt-3" id="pn">${d.last?'See who won':'Next prompt'}</button>`+foot);$('#pn').onclick=()=>cmd('next');return}
+  pd(`<h2 style="font-size:36px;color:var(--blaa)">${esc(d.fin||'')}</h2>`+lead+'<button class="btn-px w-100 mt-3" id="pn">Play again</button>'+foot);$('#pn').onclick=()=>cmd('next')}
+drawNames();{const c=window.PartyNet?.hash();if(c)joinForm(c)}
+
+/* ---------- Loop ---------- */
+const stops=[[6,0x9adcff],[0,0x3fa4ee],[-20,0x1f6fe0],[-90,0x0e3f94],[-190,0x0a2152],[-280,0x140f3d],[-352,0x2a0a26]].map(([y,c])=>[y,new THREE.Color(c)]),bg=new THREE.Color();
+function sky(y){for(let i=1;i<stops.length;i++)if(y>=stops[i][0]||i===stops.length-1){const a=stops[i-1],b=stops[i],k=THREE.MathUtils.clamp((a[0]-y)/(a[0]-b[0]),0,1);return bg.copy(a[1]).lerp(b[1],k)}}
+let pt=performance.now();
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-pt)/1000),t=now/1000;pt=now;
+  const f=G&&phase!=='menu'?(G.cur||[...P].sort((a,b)=>b.d-a.d)[0]):null,ty=f?-f.shown*SC+1.2:5;camY+=(ty-camY)*Math.min(1,dt*5);
+  const fx=f?f.off*.55:Math.sin(t*.12)*4,w=innerWidth/innerHeight<.8?26:19;shake*=.94;
+  cam.position.set(cam.position.x+(fx-cam.position.x)*dt*3+(Math.random()-.5)*shake,camY+(f?0:1)+(Math.random()-.5)*shake,f?w:24);cam.lookAt(cam.position.x,camY-(f?.8:-.5),-6);
+  const c=sky(camY);S.background=c;S.fog.color.copy(c);const deep=THREE.MathUtils.clamp(-camY/200,0,1);hemi.intensity=2.3-1.3*deep;sun.intensity=2-1.7*deep;lamp.intensity=60*deep+4;
+  P.forEach(p=>{p.sub.position.set(p.off,-p.shown*SC+Math.sin(t*1.6+p.off)*.18+.3,p===f?1:-2);p.sub.rotation.z=Math.sin(t*1.2+p.off)*.06;p.sub.rotation.y=Math.sin(t*.5+p.off)*.4;p.sub.userData.p.rotation.x=t*12;if(p===f)lamp.position.copy(p.sub.position).add(new THREE.Vector3(0,1,5))});
+  if(f){$('#m').textContent=Math.round(f.shown);$('#zone').textContent=zoneAt(f.shown)}
+  if(Math.abs(camY)<26){const a=water.geometry.attributes.position;for(let i=0;i<a.count;i++)a.setZ(i,Math.sin(a.getX(i)*.5+t*1.5)*.25+Math.cos(a.getY(i)*.7+t)*.2);a.needsUpdate=true}
+  ship.position.y=1+Math.sin(t)*.25;ship.rotation.z=Math.sin(t*.8)*.04;
+  for(const c of crit){const v=Math.abs(c.y-camY)<26;c.g.visible=v;if(v)c.mv(c,t)}
+  for(let i=0;i<240;i++){bp[i*3+1]+=dt*(1.5+i%4);if(bp[i*3+1]>14)bp[i*3+1]=-14}bub.geometry.attributes.position.needsUpdate=true;bub.position.y=camY-14>-14?-14:camY;
+  R.render(S,cam)}
+requestAnimationFrame(frame);
+window.__K={On,QS,find,get G(){return G},get P(){return P}};
+</script>
+</body>
+</html>
