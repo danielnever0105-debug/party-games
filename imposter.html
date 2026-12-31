@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Imposter</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Rubik:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--wall:#f2503f;--line:#cf3a2f;--ink:#26102f;--paper:#fff3dc;--pop:#ffe14d;--floor:#3a1746}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--wall);color:var(--ink);font:500 18px/1.4 Rubik,system-ui,sans-serif;overflow:hidden}
+h1,h2,.big{font-family:"Dela Gothic One",Rubik,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+.b{border:0;border-radius:10px;background:var(--pop);color:var(--ink);font-weight:700;font-size:19px;padding:12px 20px;min-height:52px;cursor:pointer;box-shadow:0 5px 0 #b98f00}
+.b:active{transform:translateY(4px);box-shadow:0 1px 0 #b98f00}
+.b.alt{background:var(--paper);box-shadow:0 5px 0 #c9b48c}.b.alt:active{box-shadow:0 1px 0 #c9b48c}
+.b.ghost{background:none;box-shadow:none;color:inherit;text-decoration:underline;text-underline-offset:4px}
+.b:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:4px solid #fff;outline-offset:3px}
+input,select{width:100%;min-height:50px;border:3px solid var(--ink);border-radius:10px;background:#fff;padding:8px 12px;font-size:18px}
+label{font-weight:700;display:block;margin-bottom:4px}
+.scr{position:fixed;inset:0;display:none}.scr.on{display:grid}
+
+/* menu */
+#menu{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);overflow:auto}
+#poster{position:relative;overflow:hidden;padding:clamp(20px,4vw,56px) clamp(20px,4vw,56px) 0;display:flex;flex-direction:column;min-height:420px}
+#poster h1{font-size:clamp(44px,7.4vw,124px);color:var(--paper);position:relative;z-index:2}
+#poster p{color:#fff;font-size:clamp(18px,1.6vw,26px);max-width:30ch;margin-top:14px;position:relative;z-index:2;font-weight:700}
+#cast{flex:1;display:flex;justify-content:center;align-items:flex-end;gap:3%;margin:clamp(20px,3vw,40px) calc(-1*clamp(20px,4vw,56px)) 0;border-bottom:5vh solid var(--floor);min-height:200px}#cast .guy{height:min(46vh,27vw);margin-bottom:-2vh}
+#side{background:var(--paper);padding:clamp(20px,3vw,44px);display:flex;flex-direction:column;gap:16px;overflow:auto}
+#side{font-size:clamp(18px,1.35vw,28px)}#side .b,#side input,#side select{font-size:clamp(18px,1.4vw,29px)}#side h2{font-size:clamp(28px,2vw,42px)}#mx,#nx{font-size:clamp(19px,1.7vw,32px)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pr{display:flex;gap:10px;align-items:center;margin-bottom:8px;font-weight:700}
+.dot{width:26px;height:26px;border-radius:50%;flex:none;border:3px solid var(--ink)}
+.x{background:none;border:0;font-size:28px;width:48px;height:48px;cursor:pointer;flex:none}
+.room{display:grid;grid-template-columns:minmax(120px,210px) minmax(0,1fr);gap:20px;align-items:center}
+#qr{background:#fff;border-radius:10px}
+.code{font:400 clamp(40px,4.6vw,68px)/1 "Dela Gothic One",sans-serif;letter-spacing:.06em}
+details{border-top:3px solid var(--ink);padding-top:10px}summary{font-weight:700;cursor:pointer;min-height:36px}
+details ol{margin:8px 0 0;padding-left:22px}details li{margin-bottom:6px}
+
+/* line-up */
+.wall{background:repeating-linear-gradient(to bottom,var(--line) 0 4px,transparent 4px 14vh)}
+#tv{grid-template-rows:auto minmax(0,1fr) auto}
+#top{display:flex;gap:12px;align-items:center;padding:14px 18px;color:#fff;font-weight:700;flex-wrap:wrap}
+#top span{font-size:clamp(17px,1.5vw,26px)}#cat{background:var(--ink);color:var(--pop);padding:6px 16px;border-radius:8px}
+#top .sp{flex:1}#top button{background:#26102f33;border:0;color:#fff;border-radius:8px;min-height:44px;padding:0 14px;font-weight:700;cursor:pointer}
+#stage{position:relative;display:flex;justify-content:center;align-items:stretch;gap:clamp(4px,1.5vw,30px);padding:0 2vw;overflow:hidden}
+#stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5vh;background:var(--floor)}
+.sus{position:relative;z-index:1;flex:1 1 0;max-width:440px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.sus>*{position:relative}
+.cone{position:absolute!important;inset:-20px -14% 0;background:linear-gradient(#fff3dc99,#fff3dc33);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);opacity:0;transition:opacity .2s}
+.lit .cone{opacity:1}.guy,.pts{transition:opacity .2s}.dim .guy,.dim .pts{opacity:.38}
+.bubs{display:flex;flex-direction:column;gap:8px;align-items:center;margin-bottom:12px;width:100%}
+.bub{background:var(--paper);border-radius:14px;padding:6px 16px;font:400 clamp(17px,2.2vw,38px)/1.15 "Dela Gothic One",sans-serif;max-width:100%;overflow-wrap:anywhere;text-align:center;animation:pop .3s}
+.bub:last-child{position:relative}.bub:last-child::after{content:"";position:absolute;left:50%;bottom:-11px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top:12px solid var(--paper)}
+.bub.old{opacity:.8;font-size:clamp(15px,1.6vw,27px)}
+.bub.wait{background:var(--pop)}.bub.wait::after{border-top-color:var(--pop)}
+@keyframes pop{from{transform:scale(.3)}}
+.guy{height:min(44vh,34vw);max-height:100%;width:auto;max-width:100%;display:block;flex:0 1 auto;min-height:0}
+.lit .guy{animation:bob .7s infinite alternate ease-in-out}@keyframes bob{to{transform:translateY(-10px)}}
+.guy .mask,.guy .frown{opacity:0}.imp .guy .mask{opacity:1}.imp .guy .smile{opacity:0}.imp .guy .frown{opacity:1}.imp.free .guy .smile{opacity:1}.imp.free .guy .frown{opacity:0}
+.guy .pu{animation:look 5s infinite}@keyframes look{0%,40%,100%{transform:none}48%,62%{transform:translateX(5px)}70%,88%{transform:translateX(-5px)}}
+.pts{z-index:2;color:#fff;font-weight:700;font-size:clamp(16px,1.5vw,25px);min-height:5vh;display:flex;gap:8px;align-items:center;text-align:center;line-height:1.1}
+.pts b{color:var(--pop)}
+#cap{background:var(--ink);color:var(--paper);padding:18px clamp(18px,3vw,48px) 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;min-height:21vh}
+#cap h2{font-size:clamp(28px,4.4vw,72px)}#cap p{font-size:clamp(18px,1.8vw,30px);margin-top:8px}
+#clock{font:400 clamp(40px,6vw,96px)/1 "Dela Gothic One",sans-serif;color:var(--pop)}
+#ctl{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+
+/* phone */
+#pad{background:var(--c,var(--wall));overflow:auto;align-items:center;justify-items:center;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+#pad>div{width:min(460px,100%);display:grid;gap:16px}
+#pad h1{font-size:34px}
+#pad .b:not(.alt):not(.ghost){background:var(--ink);color:var(--paper);box-shadow:0 5px 0 #26102f55}#pad :focus-visible{outline-color:var(--ink)}
+.card{border:4px solid var(--ink);border-radius:20px;background:var(--ink);color:var(--paper);min-height:min(44vh,340px);width:100%;padding:20px;display:grid;place-content:center;text-align:center;gap:10px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;font-weight:700}
+.card.small{min-height:110px}.card .big{font-size:36px}.card .in{display:none}.card .out{display:grid;gap:10px}.card.show{background:var(--paper);color:var(--ink)}.card.show .in{display:grid;gap:10px}.card.show .out{display:none}
+.opts{display:grid;gap:10px}.opts .b{width:100%;text-align:left}.opts .b.on{background:var(--ink);color:var(--pop);box-shadow:none}
+.opts.g{grid-template-columns:repeat(2,minmax(0,1fr))}.opts.g .b{text-align:center;padding:12px 8px}
+.err{font-weight:700;min-height:26px}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:12px 20px;font-weight:700;z-index:30;max-width:90vw}
+
+/* midnight */
+#mid{position:fixed;inset:0;z-index:40;background:#140a2b;color:var(--paper);display:none;place-content:center;text-align:center}
+#mid.on{display:grid}#mid canvas{position:absolute;inset:0;width:100%;height:100%}
+#mid div{position:relative;padding:20px}#mn{font:400 min(56vh,44vw)/1 "Dela Gothic One",sans-serif;color:var(--pop)}#mn.w{font-size:clamp(54px,11vw,190px);line-height:1.02}
+#mid p{font-size:clamp(20px,2.6vw,42px);font-weight:700;margin-bottom:18px}
+@media(max-width:820px){#menu{display:none;grid-template-columns:minmax(0,1fr);align-content:start}#menu.on{display:grid;grid-template-rows:max-content max-content}#poster{min-height:0;padding-bottom:0}#cast{min-height:170px;flex:none}#cast .guy{height:150px}#till{display:none}#side{overflow:visible}.room{grid-template-columns:130px minmax(0,1fr)}#cap{grid-template-columns:minmax(0,1fr)}#ctl{justify-content:flex-start}.guy{height:min(34vh,46vw)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section id="menu" class="scr on">
+  <div id="poster"><h1>The Imposter</h1><p>Everyone gets the secret word except one of you. Give your clues, then work out who's faking it.</p><div class="wall" id="cast"></div></div>
+  <div id="side">
+    <div id="start" style="display:grid;gap:14px">
+      <button class="b" id="hostB" type="button">Play on phones, this screen is the TV</button>
+      <button class="b alt" id="passB" type="button">Pass one phone around</button>
+      <button class="b alt" id="joinB" type="button">Join with a code</button>
+    </div>
+    <button class="b" id="resume" type="button" hidden>Carry on the last game</button>
+    <div id="who" hidden></div>
+    <div id="setts" hidden style="display:grid;gap:14px">
+      <div class="two">
+        <div style="grid-column:1/-1"><label for="sP">Words</label><select id="sP"></select></div>
+        <div style="grid-column:1/-1"><label for="sM">The imposter</label><select id="sM"><option value="c">Knows, and sees the category</option><option value="s">Isn't told, gets a similar word</option><option value="x">Could be either</option></select></div>
+        <div><label for="sR">Rounds</label><select id="sR"><option>3</option><option selected>5</option><option>10</option><option value="0">No limit</option></select></div>
+        <div><label for="sL">Clues each</label><select id="sL"><option>1</option><option selected>2</option><option>3</option></select></div>
+        <div id="cW"><label for="sC">Giving clues</label><select id="sC"><option value="t">Typed on phones</option><option value="a">Said out loud</option></select></div>
+        <div><label for="sT">Time to talk</label><select id="sT"><option value="30">30 seconds</option><option value="60" selected>1 minute</option><option value="120">2 minutes</option><option value="0">No timer</option></select></div>
+      </div>
+      <button class="b" id="go" type="button">Start</button>
+      <button class="b ghost" id="backB" type="button">Back</button>
+    </div>
+    <details><summary>How to play</summary><ol><li>You need at least three players. Everyone looks at their own secret card. One person is the imposter.</li><li>Take turns giving a one-word clue. Too obvious and the imposter works out the word. Too vague and you look guilty.</li><li>Talk it over, then everyone votes. The imposter is caught only if they get the most votes. A tie lets them go.</li><li>A caught imposter gets one guess at the word to steal the round.</li><li>Points: 3 for getting away, 2 for stealing the word, 1 for voting for the imposter, and 1 more for everyone else if the imposter is caught and guesses wrong.</li></ol></details>
+    <div><label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="sN" checked style="width:26px;min-height:26px;flex:none"> Take over this screen for the last minute before midnight on New Year's Eve</label><button class="b ghost" id="demo" type="button" style="padding-left:0">See the countdown</button></div>
+  </div>
+</section>
+
+<section id="tv" class="scr wall">
+  <div id="top"><span id="cat"></span><span id="rnd"></span><i class="sp"></i><span id="till"></span><span id="codeT"></span><button id="snd" type="button">Sound on</button><button id="quit" type="button">End game</button></div>
+  <div id="stage"></div>
+  <div id="cap"><div aria-live="polite"><h2 id="hd"></h2><p id="sb"></p></div><div id="ctl"><span id="clock" hidden></span><button class="b" id="nx" type="button"></button></div></div>
+</section>
+
+<section id="pad" class="scr"></section>
+<div id="toast" role="status" hidden></div>
+<div id="mid"><canvas id="fw"></canvas><div><p id="mt"></p><div id="mn"></div><button class="b" id="mx" type="button">Back to the game</button></div></div>
+
+<script src="party-net.js"></script>
+<script>
+{
+/* Each pair is two words that get similar clues. Either one can be the secret word; the other is what an unsuspecting imposter is given. */
+const WORDS={
+"New Year's Eve":"Fireworks/Sparklers;Champagne/Prosecco;Countdown/Alarm clock;Midnight/Dawn;Party hat/Crown;Hangover/Flu;New Year's resolution/Promise;Confetti/Glitter;Balloon/Bubble;Auld Lang Syne/Happy Birthday;Midnight kiss/First date;Taxi/Limousine;House party/Nightclub;Karaoke/Choir;Disco ball/Chandelier;Party popper/Christmas cracker;Finger food/Buffet;Gym membership/Diet;Calendar/Diary;Times Square/Trafalgar Square;Hot tub/Sauna;Playlist/Radio;Doorbell/Knocker;Selfie/Portrait",
+"Ireland":"Leprechaun/Fairy;Hurling/Gaelic football;Guinness/Coffee;Riverdance/Ballet;Cliffs of Moher/Giant's Causeway;Father Ted/Mrs Brown's Boys;Tayto/King crisps;Hot press/Attic;Late Late Toy Show/Eurovision;Shamrock/Four-leaf clover;Wake/Wedding;Chicken fillet roll/Breakfast roll;Bog/Beach;Immersion/Kettle;Debs/Communion;Garda/Lifeguard;Penneys/Dunnes;St Patrick/Santa;Galway/Cork;Spice bag/Kebab;Tin whistle/Fiddle;Sheep/Goat;Mammy/Granny;Copper Face Jacks/Teenage disco;Tractor/Digger;Barry's Tea/Lyons Tea",
+"Waterford":"Blaa/Bagel;Reginald's Tower/Lighthouse;Tramore/Dunmore East;Waterford Crystal/Diamond;The Greenway/Motorway;Winterval/Funfair;Vikings/Pirates;The Quay/Car park;Mahon Falls/Swimming pool;Dungarvan/Ardmore;The Metal Man/Scarecrow;Apple Market/Farmers' market;People's Park/Garden;Mount Congreve/Lismore Castle;Surfing/Skiing;Amusements/Casino;Comeragh Mountains/Mount Everest;River Suir/Canal;De La Salle/Mount Sion;Red lead/Spam",
+"Food and drink":"Pizza/Garlic bread;Burger/Hot dog;Sushi/Fish and chips;Ice cream/Yoghurt;Pancake/Waffle;Popcorn/Crisps;Ketchup/Mayonnaise;Banana/Pineapple;Toast/Bread;Curry/Chilli;Hot chocolate/Coffee;Egg/Cheese;Spaghetti/Noodles;Doughnut/Cupcake;Watermelon/Melon;Peanut butter/Nutella;Sandwich/Wrap;Lemon/Lime;Honey/Jam;Marshmallow/Candyfloss;Steak/Bacon;Soup/Stew;Smoothie/Milkshake;Garlic/Onion;Jelly/Custard;Brussels sprouts/Broccoli",
+"Animals":"Penguin/Puffin;Shark/Dolphin;Cat/Fox;Elephant/Rhino;Giraffe/Camel;Hedgehog/Porcupine;Snake/Worm;Octopus/Jellyfish;Owl/Bat;Kangaroo/Rabbit;Cow/Horse;Lion/Tiger;Frog/Lizard;Bee/Wasp;Spider/Crab;Parrot/Peacock;Monkey/Gorilla;Polar bear/Panda;Seagull/Pigeon;Snail/Tortoise;Mouse/Hamster;Swan/Flamingo;Crocodile/Dinosaur;Sloth/Koala",
+"Places":"Airport/Train station;Beach/Desert;Cinema/Theatre;Hospital/Dentist;Library/Bookshop;Zoo/Farm;Prison/School;Supermarket/Petrol station;Hotel/Cruise ship;Church/Graveyard;Gym/Swimming pool;Casino/Arcade;Museum/Haunted house;Space/Ocean;Paris/Rome;New York/London;Spain/Portugal;Egypt/Mexico;North Pole/Iceland;Pub/Restaurant;Campsite/Festival;Hairdresser/Barber;Castle/Mansion;Lift/Escalator;Australia/New Zealand;Island/Jungle",
+"Everyday things":"Umbrella/Raincoat;Toothbrush/Hairbrush;Pillow/Blanket;Mirror/Window;Candle/Torch;Remote control/Phone;Scissors/Knife;Washing machine/Dishwasher;Toilet/Bath;Fridge/Freezer;Key/Password;Glasses/Contact lenses;Watch/Bracelet;Ladder/Stairs;Hoover/Lawnmower;Suitcase/Backpack;Pencil/Paintbrush;Toaster/Microwave;Curtains/Carpet;Towel/Dressing gown;Wallet/Handbag;Bin/Postbox;Charger/Battery;Sofa/Bed;Soap/Shampoo;Plaster/Sellotape",
+"Films and TV":"Titanic/Jaws;Harry Potter/Lord of the Rings;Shrek/Beauty and the Beast;Home Alone/Elf;Star Wars/Star Trek;Batman/Spider-Man;Frozen/Moana;Toy Story/Cars;Friends/The Simpsons;The Lion King/The Jungle Book;Jurassic Park/King Kong;James Bond/Mission Impossible;Stranger Things/Ghostbusters;Squid Game/The Hunger Games;Peppa Pig/Bluey;The Traitors/Big Brother;Love Island/First Dates;The Great British Bake Off/MasterChef;Finding Nemo/The Little Mermaid;Barbie/Mean Girls;The Grinch/Scrooge;Dracula/Frankenstein;Mamma Mia/Grease;Minions/Smurfs",
+"Famous people":"Taylor Swift/Beyoncé;Cristiano Ronaldo/Lionel Messi;Conor McGregor/Katie Taylor;Elvis/Michael Jackson;Bono/Hozier;Cleopatra/Queen Elizabeth;Albert Einstein/Isaac Newton;Shakespeare/Oscar Wilde;Gordon Ramsay/Jamie Oliver;Simon Cowell/Louis Walsh;The Rock/Arnold Schwarzenegger;Ed Sheeran/Niall Horan;Paul Mescal/Cillian Murphy;Mona Lisa/Statue of Liberty;Robin Hood/Zorro;Sherlock Holmes/Scooby-Doo;Santa Claus/Tooth Fairy;MrBeast/Willy Wonka;Roy Keane/Alex Ferguson;Roz Purcell/Vogue Williams;Napoleon/Julius Caesar;Neil Armstrong/Christopher Columbus;David Attenborough/Steve Irwin;Lady Gaga/Madonna",
+"Jobs":"Teacher/Lecturer;Doctor/Vet;Pilot/Bus driver;Chef/Baker;Firefighter/Plumber;Hairdresser/Make-up artist;Astronaut/Diver;Farmer/Gardener;Magician/Clown;Judge/Referee;Detective/Spy;Postman/Delivery driver;Butcher/Surgeon;Builder/Architect;DJ/Drummer;Dentist/Optician;Waiter/Bartender;Priest/Monk;Actor/Politician;Photographer/Painter;Taxi driver/Racing driver;Bouncer/Bodyguard;YouTuber/Newsreader;Electrician/Mechanic",
+"Hobbies and games":"Football/Rugby;Tennis/Table tennis;Chess/Draughts;Monopoly/Cluedo;Fishing/Hunting;Bowling/Golf;Yoga/Meditation;Skiing/Ice skating;Boxing/Wrestling;Swimming/Diving;Minecraft/Lego;Fortnite/Paintball;Poker/Snap;Knitting/Sewing;Camping/Hiking;Darts/Archery;Bingo/Lotto;Guitar/Piano;Hide and seek/Tag;Trampoline/Bouncy castle;Snooker/Air hockey;Jigsaw/Crossword;Horse riding/Cycling;Roblox/Among Us",
+"Random":"Ghost/Zombie;Rainbow/Northern Lights;Volcano/Earthquake;Tattoo/Scar;Dream/Nightmare;Robot/Alien;Birthday/Anniversary;Snowman/Sandcastle;Moon/Sun;Thunder/Drum;Secret/Lie;Sunburn/Blush;Hiccups/Sneeze;Roller coaster/Waterslide;Treasure/Lottery win;Unicorn/Dragon;Mermaid/Pirate;Wedding/Funeral;Traffic jam/Queue;Magic/Science;Snoring/Humming;Superhero/Policeman;Exam/Job interview;Shadow/Reflection"};
+const PACK={};for(const k in WORDS)PACK[k]=WORDS[k].split(';').map(x=>x.split('/'));
+
+const $=(s,e=document)=>e.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const LS={get(k){try{return JSON.parse(localStorage[k])}catch(e){return null}},set(k,v){try{localStorage[k]=JSON.stringify(v)}catch(e){}}};
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const show=id=>document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
+const toast=t=>{const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3200)};
+const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+
+/* ---------- sound ---------- */
+let AC,mute=false;
+function tone(f,t=.15,type='triangle',v=.1,at=0,to){if(mute)return;try{AC??=new AudioContext();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+t);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+t);o.connect(g).connect(AC.destination);o.start(n);o.stop(n+t)}catch(e){}}
+const run=(a,g=.1,t=.2,ty)=>a.forEach((f,i)=>tone(f,t,ty,.1,i*g));
+function noise(t=.5,v=.2,f=900){if(mute)return;try{AC??=new AudioContext();const b=AC.createBuffer(1,AC.sampleRate*t,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**2;const s=AC.createBufferSource(),g=AC.createGain(),q=AC.createBiquadFilter();q.type='lowpass';q.frequency.value=f;g.gain.value=v;s.buffer=b;s.connect(q).connect(g).connect(AC.destination);s.start()}catch(e){}}
+
+/* ---------- the suspects ---------- */
+const COL=['#ffc531','#3ec6ff','#7ee081','#ff9ed2','#c4a5ff','#ff9a4d','#5fe0cf','#e8e2d2'];
+const HAT=['<path d="M66 82 104 6l32 72q-34 16-70 4Z" fill="#2f6bff"/><path d="m84 46 34-8 8 18-52 12Z" fill="#fff3dc"/><circle cx="104" cy="8" r="10" fill="#f2503f"/>',
+'<path d="M62 10h78l-5 62H67Z" fill="#26102f"/><path d="M66 54h70l-1 16H67Z" fill="#f2503f"/><rect x="44" y="68" width="112" height="13" rx="6" fill="#26102f"/>',
+'<path d="M56 82q44-26 88 0" fill="none" stroke="#26102f" stroke-width="9"/><path d="M76 72 66 30M124 72l10-42" stroke="#26102f" stroke-width="5"/><path d="m66 6 7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2ZM134 6l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2Z" fill="#ffe14d"/>',
+'<path d="m52 86-6-56 27 24 27-38 27 38 27-24-6 56q-48-16-96 0Z" fill="#1fa463"/><circle cx="100" cy="58" r="7" fill="#ffe14d"/>',
+'<path d="M100 60Q56 18 48 46t52 24q60 6 52-24t-52 14Z" fill="#f2503f"/><circle cx="100" cy="64" r="13" fill="#ffe14d"/>',
+'<path d="M46 92q0-64 54-64t54 64q-54-20-108 0Z" fill="#7a3bd1"/><path d="M42 98q58-28 116 0l-2-20q-56-24-112 0Z" fill="#fff3dc"/><circle cx="100" cy="24" r="14" fill="#fff3dc"/>',
+'<path d="M20 74q80 30 160 0-14 22-80 22T20 74Z" fill="#8a4b22"/><path d="M62 82q2-62 26-60l12 8 12-8q24-2 26 60-38 14-76 0Z" fill="#a85f2e"/>',
+'<path d="M124 70Q112 20 146 2q18 34-14 72Z" fill="#f2503f"/><path d="M50 98q50-32 100 0l-2-16q-48-26-96 0Z" fill="#26102f"/><circle cx="128" cy="76" r="10" fill="#ffe14d"/>'];
+let uid=0;
+function guy(c,name){const id='g'+uid++,n=esc(name||'');return `<svg class="guy" viewBox="0 0 200 320" aria-hidden="true"><defs><clipPath id="${id}"><path d="M38 320V134a62 62 0 0 1 124 0V320Z"/></clipPath></defs>
+<path d="M38 320V134a62 62 0 0 1 124 0V320Z" fill="${COL[c]}"/><path clip-path="url(#${id})" d="M132 60q26 90 2 260h50V60Z" fill="#26102f" opacity=".2"/><path d="M50 300V136q0-22 14-36" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".6"/>
+<path class="mask" d="M44 116q56-26 112 0 6 42-30 38-18-2-26-16-8 14-26 16-36 4-30-38Z" fill="#26102f"/><circle cx="78" cy="132" r="15" fill="#fff"/><circle cx="122" cy="132" r="15" fill="#fff"/><g class="pu"><circle cx="79" cy="133" r="7.5" fill="#26102f"/><circle cx="121" cy="133" r="7.5" fill="#26102f"/></g>
+<path class="smile" d="M80 164q20 18 40 0" fill="none" stroke="#26102f" stroke-width="6" stroke-linecap="round"/><path class="frown" d="M82 176q18-16 36 0" fill="none" stroke="#26102f" stroke-width="6" stroke-linecap="round"/>${HAT[c]}
+${n?`<path d="M14 208h172v68H14Z" fill="#26102f" opacity=".25" transform="translate(5 6)"/><rect x="14" y="208" width="172" height="68" rx="5" fill="#fff3dc" stroke="#26102f" stroke-width="5"/><text x="100" y="${name.length>6?250:253}" text-anchor="middle" font-family="Dela Gothic One,Rubik,sans-serif" font-size="${Math.min(34,185/Math.max(name.length,1))}" fill="#26102f">${n}</text><g fill="${COL[c]}" stroke="#26102f" stroke-width="4"><circle cx="17" cy="244" r="15"/><circle cx="183" cy="244" r="15"/></g>`:''}</svg>`}
+$('#cast').innerHTML=[0,1,2].map(i=>`<div class="${i===1?'imp free':''}" style="display:flex;align-items:flex-end">${guy(i)}</div>`).join('');
+
+/* ---------- game state, kept only on the TV ---------- */
+let G=null,names=LS.get('impNames')||['Player 1','Player 2','Player 3'];
+const Net={mode:null,tx:null,peers:[],code:'',done:{}};
+const SET={P:'sP',M:'sM',R:'sR',L:'sL',C:'sC',T:'sT'};
+$('#sP').innerHTML='<option value="*">A bit of everything</option>'+Object.keys(PACK).map(k=>`<option>${esc(k)}</option>`).join('');
+{const s=LS.get('impSet')||{};for(const k in SET)if(s[k]!==undefined&&[...$('#'+SET[k]).options].some(o=>o.value===s[k]))$('#'+SET[k]).value=s[k]}
+const readSet=()=>{const s={};for(const k in SET)s[k]=$('#'+SET[k]).value;LS.set('impSet',s);return s};
+
+const inn=()=>G.p.filter(p=>p.on),act_=()=>inn().filter(p=>!G.net||p.live);
+const step=(ph,o)=>{Object.assign(G,o);G.ph=ph;G.step++;G.sub=0;G.end=0;clearTimeout(G.tm);draw()};
+const after=(ms,f)=>{const s=G.step;setTimeout(()=>{if(G&&G.step===s)f()},ms)};
+
+function seat(){for(const x of Net.peers){if(!x.name)continue;const n=String(x.name).slice(0,12);let p=G.p.find(p=>p.pid===x.pid)||G.p.find(p=>(!p.pid||!p.live)&&p.n===n);
+  if(!p&&x.live&&G.p.length<8){p={n,c:COL.findIndex((_,i)=>!G.p.some(q=>q.c===i)),s:0,was:0,on:false,cl:[]};G.p.push(p)}if(p&&(p.pid===x.pid||x.live)){p.pid=x.pid;p.live=x.live}}
+  G.p.forEach(p=>{if(!Net.peers.some(x=>x.pid===p.pid))p.live=false})}
+
+function pickWord(){let cat=G.set.P==='*'?shuf(Object.keys(PACK))[0]:G.set.P;const used=LS.get('impUsed')||[];let list=PACK[cat].filter(w=>!used.includes(w.join('/')));
+  if(!list.length){LS.set('impUsed',used.filter(u=>!PACK[cat].some(w=>w.join('/')===u)));list=PACK[cat]}
+  const w=shuf(list)[0];LS.set('impUsed',[...(LS.get('impUsed')||[]),w.join('/')]);const[a,b]=shuf(w);return{cat,word:a,decoy:b}}
+function weighted(a,f){let t=a.reduce((s,x)=>s+f(x),0)*Math.random();for(const x of a){t-=f(x);if(t<0)return x}return a.at(-1)}
+
+function round(){
+  if(G.net)seat();const ok=G.p.filter(p=>!G.net||p.live);if(ok.length<3){toast('You need at least three players');return}
+  G.p.forEach(p=>{p.on=ok.includes(p);p.cl=[];p.ready=false;p.v=null;p.got=0});G.r++;
+  const imp=weighted(ok,p=>1/(1+p.was));imp.was++;
+  // the imposter can open the round, but only half as often as anyone else
+  let o=shuf(ok);const first=weighted(o,p=>p===imp?1:2);o=[first,...o.filter(p=>p!==first)];
+  const mode=G.set.M==='x'?(Math.random()<.5?'c':'s'):G.set.M;
+  G.gone=null;G.steal=null;G.opts=null;step('deal',{imp,order:o,t:0,lap:1,mode,...pickWord()});save();run([330,392,494],.09)}
+const save=()=>{if(G)try{sessionStorage.impGame=JSON.stringify({code:G.net?Net.code:'',set:G.set,r:G.r-(G.ph==='score'||G.ph==='end'?0:1),p:G.p.map(p=>({n:p.n,c:p.c,s:p.s,was:p.was,on:false,cl:[]}))})}catch(e){}};
+
+const waiting=()=>act_().filter(p=>G.ph==='vote'?p.v===null:!p.ready);
+function clueStart(){inn().forEach(p=>p.ready=false);step('clue',{t:0,lap:1})}
+function clueNext(){let{t,lap}=G;t++;if(t>=G.order.length){t=0;lap++}if(lap>+G.set.L)return talk();step('clue',{t,lap});tone(520,.1)}
+function talk(){inn().forEach(p=>p.ready=false);step('talk');if(+G.set.T){G.end=Date.now()+G.set.T*1000;draw()}run([440,440,660],.12)}
+function vote(){inn().forEach(p=>p.v=null);step('vote');run([392,330],.15)}
+function reveal(){
+  const n=new Map(inn().map(p=>[p,0]));inn().forEach(p=>{if(p.v)n.set(p.v,n.get(p.v)+1)});const mine=n.get(G.imp),rest=Math.max(0,...[...n].filter(x=>x[0]!==G.imp).map(x=>x[1]));
+  step('reveal',{gone:!(mine>rest)});tone(262,.4);
+  after(3200,()=>{G.sub=1;draw();let i=0;const s=G.step,tk=()=>{if(!G||G.step!==s||G.sub!==1)return;G.spot=i++;lights();noise(.08,.25,500);if(i<13)setTimeout(tk,120+i*12);else{G.sub=2;draw();noise(.8,.3,1400);run(G.gone?[330,277,220,165]:[392,523,659,784],.12,.35,'square');after(4200,()=>G.gone?score():guess())}};tk()})}
+function guess(){const o=shuf(PACK[G.cat].flat().filter(w=>w!==G.word&&w!==G.decoy)).slice(0,6);step('guess',{opts:shuf([G.word,G.decoy,...o])})}
+function score(g){
+  const right=g===G.word;G.steal=G.gone?null:{g:g||'',right};
+  inn().forEach(p=>{p.got=p===G.imp?(G.gone?3:right?2:0):(p.v===G.imp?1:0)+(!G.gone&&!right?1:0);p.s+=p.got});
+  step('score');save();run(right||G.gone?[440,349,294]:[523,659,784,1046],.11)}
+const lastRound=()=>+G.set.R&&G.r>=+G.set.R;
+function finish(){G.p.forEach(p=>p.on=p.on||p.s>0);step('end');try{delete sessionStorage.impGame}catch(e){}run([523,523,659,784,784,1046],.13,.3,'square')}
+function again(){G.p.forEach(p=>{p.s=0;p.was=0});G.r=0;round()}
+
+/* every tap from a phone, or from the passed-around phone, ends up here */
+function act(p,k,v){
+  if(!p?.on&&k!=='next')return;p&&(p.err='');
+  if(k==='ready'&&(G.ph==='deal'||G.ph==='talk')){p.ready=true;tone(600,.07);if(!waiting().length)return G.ph==='deal'?clueStart():vote();return draw()}
+  if(k==='clue'&&G.ph==='clue'&&G.order[G.t]===p){
+    if(G.set.C==='a'||!G.net){p.cl.push('');return clueNext()}
+    const t=String(v||'').trim().slice(0,20),n=norm(t),own=p===G.imp?(G.mode==='s'?G.decoy:''):G.word;if(!n)return;
+    const bad=own&&((' '+n+' ').includes(' '+norm(own)+' ')||norm(own).split(' ').some(w=>w.length>3&&n.split(' ').some(m=>m===w||m===w+'s'||m+'s'===w)));
+    if(bad)p.err="That's part of your word. Try another clue.";else if(inn().some(q=>q.cl.some(c=>norm(c)===n)))p.err='Someone already said that. Try another clue.';
+    if(p.err)return pub();p.cl.push(t);tone(700,.08);return clueNext()}
+  if(k==='vote'&&G.ph==='vote'){const q=G.p.find(q=>q.c===v&&q.on&&q!==p);if(!q)return;p.v=q;tone(600,.07);if(!waiting().length)return reveal();return draw()}
+  if(k==='guess'&&G.ph==='guess'&&p===G.imp&&G.opts.includes(v))return score(v);
+  if(k==='next'){if(G.ph==='score')return lastRound()?finish():round();if(G.ph==='end')return again()}}
+
+/* ---------- the TV ---------- */
+const HEAD={
+  wait:()=>['Getting everyone back','Phones rejoin by themselves. Keep them open.'],
+  deal:()=>[G.net?'Check your phones':'Check your cards','Hold your card to see it, and keep it to yourself.'+wait_()],
+  clue:()=>[G.order[G.t].n+', give a clue',(G.set.C==='a'||!G.net?'Say one word out loud.':'One word. It appears here when you send it.')+(+G.set.L>1?` Clue ${G.lap} of ${G.set.L}.`:'')],
+  talk:()=>["Who's faking it?",G.net?'Talk it out. Tap Ready to vote on your phone when you know.':'Talk it out, then vote.'],
+  vote:()=>['Vote now','Pick the person you think is the imposter.'+wait_()],
+  reveal:()=>G.sub===0?['The votes are in',and(inn().filter(p=>p.v).map(p=>`${p.n} says ${p.v.n}`))||'Nobody voted']:G.sub===1?['The imposter is...','']:[G.imp.n+' was the imposter!',G.gone?'And got away with it.':G.imp.n+' is caught, but gets one guess at the word.'],
+  guess:()=>[G.imp.n+' can still steal it',G.net?'One guess at the secret word, on your phone.':'One guess at the secret word.'],
+  score:()=>['The word was '+G.word,(G.gone?`${G.imp.n} got away with it.`:G.steal.right?`${G.imp.n} was caught, but guessed the word.`:`${G.imp.n} was caught`+(G.steal.g?` and guessed ${G.steal.g}.`:'.'))+(G.mode==='s'?` ${G.imp.n}'s word was ${G.decoy}, and nobody had told them.`:'')],
+  end:()=>{const m=Math.max(...G.p.map(p=>p.s)),w=G.p.filter(p=>p.s===m).map(p=>p.n);return[m?and(w)+(w.length>1?' share the win':' wins!'):'No points at all',`After ${G.r} round${G.r===1?'':'s'}, the best liar or the best detective.`]}};
+const wait_=()=>{const w=G.net?waiting():[];return w.length?` Waiting for ${and(w.map(p=>p.n))}.`:''};
+const NEXT={deal:()=>'Start the clues',clue:()=>G.net&&G.set.C==='t'?'Skip '+G.order[G.t].n:'Next',talk:()=>'Vote now',vote:()=>'Count the votes',guess:()=>'No guess',score:()=>lastRound()?'Final scores':'Next round',end:()=>'Play again'};
+const SKIP={deal:clueStart,clue(){if(!G.net||G.set.C==='a')G.order[G.t].cl.push('');clueNext()},talk:vote,vote:reveal,guess:()=>score(),score:()=>act(null,'next'),end:again};
+$('#nx').onclick=()=>SKIP[G?.ph]?.();
+
+let lineKey='';
+function draw(){
+  pub();if(!G.net&&local())return;show('tv');
+  const list=G.ph==='end'?[...G.p].filter(p=>p.on).sort((a,b)=>b.s-a.s):G.p.filter(p=>p.on||G.ph==='wait'),key=list.map(p=>p.c+p.n).join();
+  if(key!==lineKey||!$('#stage').children.length){lineKey=key;$('#stage').innerHTML=list.map(p=>`<div class="sus" data-c="${p.c}"><i class="cone"></i><div class="bubs"></div>${guy(p.c,p.n)}<div class="pts"></div></div>`).join('')}
+  const on=!['end'].includes(G.ph);$('#cat').textContent=on?G.cat:'Final scores';$('#rnd').textContent=on?`Round ${G.r}`+(+G.set.R?` of ${G.set.R}`:''):'';$('#codeT').textContent=G.net?'Code '+Net.code:'';
+  const open=G.ph==='reveal'&&G.sub===2||G.ph==='guess'||G.ph==='score';
+  for(const p of list){const e=$(`.sus[data-c="${p.c}"]`);e.classList.toggle('imp',open&&p===G.imp);e.classList.toggle('free',!!G.gone||!!G.steal?.right);
+    const b=$('.bubs',e),talks=G.ph==='clue'&&G.order[G.t]===p,cl=G.ph==='end'?[]:p.cl.filter(Boolean),h=cl.map((c,i)=>`<div class="bub ${i<cl.length-1||talks?'old':''}">${esc(c)}</div>`).join('')+(talks?'<div class="bub wait">...</div>':'');if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}
+    $('.pts',e).innerHTML=G.ph==='score'?`${p.s} ${p.s===1?'point':'points'}${p.got?` <b>+${p.got}</b>`:''}`:G.net&&!p.live?'Reconnecting':G.ph==='vote'&&p.v?'<b>Voted</b>':(G.ph==='deal'||G.ph==='talk')&&p.ready?'<b>Ready</b>':G.ph==='reveal'?(n=>n?`<b>${n} vote${n>1?'s':''}</b>`:'No votes')(inn().filter(q=>q.v===p).length):`${p.s} ${p.s===1?'point':'points'}`}
+  lights();const[h,s]=HEAD[G.ph]();$('#hd').textContent=h;$('#sb').textContent=s;const n=NEXT[G.ph];$('#nx').hidden=!n;if(n)$('#nx').textContent=n();tick()}
+function lights(){const els=[...document.querySelectorAll('.sus')];let c=null;if(G.ph==='clue')c=G.order[G.t].c;else if(G.ph==='reveal'&&G.sub===1)c=+els[(G.spot||0)%els.length]?.dataset.c;else if(G.ph==='reveal'&&G.sub===2||G.ph==='guess')c=G.imp.c;else if(G.ph==='end')c=+els[0]?.dataset.c;
+  els.forEach(e=>{const y=c!==null&&+e.dataset.c===c;e.classList.toggle('lit',y);e.classList.toggle('dim',c!==null&&!y&&G.ph!=='end')})}
+function tick(){const c=$('#clock');if(!G||G.ph!=='talk'||!G.end){c.hidden=true;return}const l=Math.ceil((G.end-Date.now())/1000);c.hidden=false;if(c.textContent!==String(Math.max(0,l))){c.textContent=Math.max(0,l);if(l<=5&&l>0)tone(880,.07)}if(l<=0)vote()}
+setInterval(()=>{if(G&&Net.mode!=='guest'){if($('#mid').classList.contains('on')&&G.end)G.end+=250;tick()}},250);
+$('#quit').onclick=()=>{if(!G)return;if(G.ph==='end'||!G.p.some(p=>p.s)){G=null;menu();return}finish()};
+$('#snd').onclick=()=>{mute=!mute;$('#snd').textContent=mute?'Sound off':'Sound on'};
+
+/* ---------- what one player is allowed to see ---------- */
+function view(p){const d={ph:G.ph,step:G.step,me:p.n,c:p.c,cat:G.cat,r:G.r};if(!p.on)return{...d,ph:'late'};
+  if(['deal','clue','talk','vote'].includes(G.ph))d.sec=p===G.imp?(G.mode==='s'?{w:G.decoy}:{imp:1}):{w:G.word};
+  if(G.ph==='deal'||G.ph==='talk')d.ready=!!p.ready;
+  if(G.ph==='clue'){const q=G.order[G.t];d.turn=q.n;d.mine=q===p;d.how=G.net?G.set.C:'a';d.err=p.err||'';d.lap=G.lap}
+  if(G.ph==='vote'){d.who=inn().filter(q=>q!==p).map(q=>[q.c,q.n,q.cl.filter(Boolean).join(', ')]);d.v=p.v?p.v.c:null}
+  if(G.ph==='guess'){d.mine=p===G.imp;d.imp=G.imp.n;if(d.mine){d.opts=G.opts;d.had=G.mode==='s'?G.decoy:''}}
+  if(G.ph==='score'){d.word=G.word;d.got=p.got;d.s=p.s;d.last=!!lastRound()}
+  if(G.ph==='end'){d.s=p.s;d.pos=1+G.p.filter(q=>q.s>p.s).length;d.r=G.r}return d}
+function pub(){if(Net.mode!=='host')return;for(const x of Net.peers){const p=G&&G.p.find(p=>p.pid===x.pid);Net.tx.send(x.pid,p?view(p):{ph:G?'late':'lobby',full:!!G&&G.p.length>=8})}}
+function heard(ps){Net.peers=ps;if(!G){if($('#menu').classList.contains('on'))people();return pub()}
+  const before=G.p.map(p=>p.live+p.n).join();seat();let hit=false;
+  for(const x of ps){const c=x.cmd,p=G?.p.find(p=>p.pid===x.pid);if(!c||!p||c.i===Net.done[x.pid])continue;Net.done[x.pid]=c.i;if(c.st===G.step){hit=true;act(p,c.k,c.v)}}
+  if(!G)return;if(before!==G.p.map(p=>p.live+p.n).join()){
+    // someone dropping out must not leave everyone else waiting
+    if(['deal','talk','vote'].includes(G.ph)&&act_().length>=2&&!waiting().length)return G.ph==='deal'?clueStart():G.ph==='talk'?vote():reveal();draw()}else if(!hit)pub()}
+
+/* ---------- phone screens ---------- */
+let send=()=>{},padKey='',seen=false;
+const card=(s,small)=>`<button type="button" class="card ${small?'small':''}" id="card"><span class="out">${small?'Hold to check your card':'<span class="big">Hold to peek</span>Keep it hidden from the others'}</span><span class="in">${s.imp?`<span class="big">You're the imposter</span>`:`Your word is<span class="big">${esc(s.w)}</span>`}</span></button>`;
+function wireCard(f){const c=$('#card');if(!c)return;const on=e=>{e.preventDefault();c.classList.add('show')},off=()=>{if(c.classList.contains('show')){c.classList.remove('show');f&&f()}};
+  c.onpointerdown=e=>{on(e);try{c.setPointerCapture(e.pointerId)}catch(x){}};c.onpointerup=c.onpointercancel=c.onblur=off;c.oncontextmenu=e=>e.preventDefault();c.onkeydown=e=>{if(e.key===' '||e.key==='Enter')on(e)};c.onkeyup=off}
+function pad(d){
+  const P=$('#pad'),k=JSON.stringify({...d,err:0});if(k===padKey&&P.classList.contains('on')){if($('#pe'))$('#pe').textContent=d.err||'';return}
+  const fresh=!padKey||JSON.parse(padKey).step!==d.step;padKey=k;show('pad');P.style.setProperty('--c',COL[d.c]||'var(--wall)');if(fresh)seen=false;
+  const put=h=>P.innerHTML=`<div>${h}<p id="jm" class="err" aria-live="polite"></p></div>`,tv='<p>Keep an eye on the TV.</p>';
+  if(d.ph==='lobby')return put(`<h1>You're in</h1><p>Keep this page open. Your secret card turns up here when the TV starts the game.</p>`);
+  if(d.ph==='late')return put(`<h1>${d.full?'This game is full':"You're in from the next round"}</h1><p>Keep this page open.</p>`);
+  if(d.ph==='deal'){put(card(d.sec)+`<p>The category is <b>${esc(d.cat)}</b>.</p><button class="b" id="ok" type="button" ${d.ready||!seen?'disabled':''}>${d.ready?'Waiting for the others':"I've seen it"}</button>`);wireCard(()=>{seen=true;if(!d.ready)$('#ok').disabled=false});$('#ok').onclick=()=>send('ready');if(fresh)try{navigator.vibrate?.(80)}catch(e){}return}
+  if(d.ph==='clue'){if(!d.mine){put(`<h1>${esc(d.turn)} is giving a clue</h1>${tv}`+card(d.sec,1));return wireCard()}
+    if(d.how==='a'){put(`<h1>Your turn</h1><p>Say one word out loud about your card.</p><button class="b" id="ok" type="button">I've said it</button>`+card(d.sec,1));$('#ok').onclick=()=>send('clue')}
+    else{put(`<h1>Your turn</h1><form id="cf" style="display:grid;gap:12px"><label for="ci">Your one-word clue</label><input id="ci" maxlength="20" autocomplete="off" enterkeyhint="send"><button class="b">Send it to the TV</button></form><p id="pe" class="err" aria-live="polite">${esc(d.err||'')}</p>`+card(d.sec,1));$('#cf').onsubmit=e=>{e.preventDefault();const v=$('#ci').value.trim();if(v){$('#pe').textContent='';send('clue',v)}}}
+    wireCard();if(fresh)try{navigator.vibrate?.([80,60,80])}catch(e){}return}
+  if(d.ph==='talk'){put(`<h1>Who's faking it?</h1><p>Talk it out with the others.</p><button class="b" id="ok" type="button" ${d.ready?'disabled':''}>${d.ready?'Waiting for the others':'Ready to vote'}</button>`+card(d.sec,1));$('#ok').onclick=()=>send('ready');return wireCard()}
+  if(d.ph==='vote'){put(`<h1>Who's the imposter?</h1><div class="opts">${d.who.map(w=>`<button type="button" class="b alt ${d.v===w[0]?'on':''}" data-v="${+w[0]}">${esc(w[1])}${w[2]?`<br><small>${esc(w[2])}</small>`:''}</button>`).join('')}</div><p>${d.v===null?'Votes stay hidden until everyone is in.':'Vote sent. You can change it until everyone is in.'}</p>`);P.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>send('vote',+b.dataset.v));return}
+  if(d.ph==='guess'&&d.mine){put(`<h1>You were the imposter</h1><p>${d.had?`Your word was ${esc(d.had)}. The others had a different one. `:''}Which word did they have? You get one guess.</p><div class="opts g">${d.opts.map((o,i)=>`<button type="button" class="b alt" data-g="${i}">${esc(o)}</button>`).join('')}</div>`);P.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>send('guess',d.opts[b.dataset.g]));return}
+  if(d.ph==='guess')return put(`<h1>${esc(d.imp)} is guessing</h1>${tv}`);
+  if(d.ph==='score'){put(`<h1>${d.got?`+${d.got} point${d.got>1?'s':''}`:'Nothing this time'}</h1><p>The word was <b>${esc(d.word)}</b>. You have ${d.s} point${d.s===1?'':'s'}.</p><button class="b" id="ok" type="button">${d.last?'Final scores':'Next round'}</button>`);$('#ok').onclick=()=>send('next');return}
+  if(d.ph==='end'){put(`<h1>${d.pos===1?'You won!':`You came ${d.pos===2?'second':d.pos===3?'third':'number '+d.pos}`}</h1><p>${d.s} point${d.s===1?'':'s'} after ${d.r} round${d.r===1?'':'s'}.</p><button class="b" id="ok" type="button">Play again</button>`);$('#ok').onclick=()=>send('next');return}
+  put('<h1>Look at the TV</h1>')}
+
+/* pass one phone around: private bits hide behind a handover screen */
+let gate=null;
+function local(){let p=null;if(G.ph==='deal'||G.ph==='vote')p=waiting()[0];else if(G.ph==='guess')p=G.imp;if(!p){gate=null;return false}
+  if(gate!==G.step+'.'+p.c){show('pad');padKey='';$('#pad').style.setProperty('--c',COL[p.c]);$('#pad').innerHTML=`<div><h1>Pass it to ${esc(p.n)}</h1><p>Everyone else, look away.</p><button class="b" id="ok" type="button">I'm ${esc(p.n)}</button></div>`;$('#ok').onclick=()=>{gate=G.step+'.'+p.c;local()};return true}
+  send=(k,v)=>act(p,k,v);pad(view(p));return true}
+
+/* ---------- menu and joining ---------- */
+let picked='';
+function menu(){show('menu');G=null;lineKey='';padKey='';picked=Net.mode==='host'?'host':picked;$('#start').hidden=!!picked;$('#setts').hidden=!picked;$('#setts').style.display=picked?'grid':'none';$('#start').style.display=picked?'none':'grid';$('#who').hidden=!picked;$('#cW').hidden=picked==='pass';
+  let s=null;try{s=JSON.parse(sessionStorage.impGame)}catch(e){}$('#resume').hidden=!!picked||!s||!s.r;if(picked)people();pub()}
+function people(){const w=$('#who');if(picked==='host'){const on=Net.peers.filter(p=>p.live&&p.name).slice(0,8);
+    w.innerHTML=`<div class="room"><div id="qr"></div><div><p>Scan with your phone camera, or type the code.</p><div class="code">${Net.code}</div></div></div><div style="margin-top:14px"><div style="display:flex;flex-wrap:wrap;gap:4px 20px">${on.map((p,i)=>`<div class="pr"><i class="dot" style="background:${COL[i]}"></i>${esc(String(p.name).slice(0,12))}</div>`).join('')}</div><p>${on.length<3?`${on.length?`${on.length} in. `:''}You need at least three players.`:'Ready when you are.'}</p></div>`;
+    if(Net.svg)$('#qr').innerHTML=Net.svg;else PartyNet.qr($('#qr'),Net.code).then(()=>Net.svg=$('#qr')?.innerHTML||'');$('#go').disabled=on.length<3;return}
+  w.innerHTML='<h2 style="margin-bottom:12px">Who\'s playing?</h2>'+names.map((n,i)=>`<div class="pr"><i class="dot" style="background:${COL[i]}"></i><input id="n${i}" maxlength="12" aria-label="Player ${i+1} name" value="${esc(n)}"><button class="x" type="button" data-x="${i}" aria-label="Remove player ${i+1}" ${names.length<4?'disabled':''}>×</button></div>`).join('')+`<button class="b alt" id="add" type="button" ${names.length>7?'disabled':''}>Add player</button>`;
+  names.forEach((_,i)=>{const f=$('#n'+i);f.oninput=()=>{names[i]=f.value;LS.set('impNames',names)};f.onfocus=()=>f.select()});w.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{names.splice(b.dataset.x,1);LS.set('impNames',names);people()});$('#add').onclick=()=>{names.push('Player '+(names.length+1));LS.set('impNames',names);people();$('#n'+(names.length-1)).focus()};$('#go').disabled=false}
+async function hostUp(code){Net.tx=await PartyNet.host('imposter',{code,onPeers:heard});Net.code=Net.tx.code;Net.mode='host';Net.peers=[];Net.done={};Net.svg='';picked='host'}
+$('#hostB').onclick=async()=>{const b=$('#hostB');b.disabled=true;b.textContent='Connecting';try{await hostUp();b.textContent='Play on phones, this screen is the TV';menu()}catch(e){b.textContent="Couldn't connect. Tap to try again"}b.disabled=false};
+$('#passB').onclick=()=>{picked='pass';menu()};
+$('#backB').onclick=()=>{if(Net.mode==='host'){Net.tx.close();Net.mode=null;Net.peers=[]}picked='';menu()};
+$('#go').onclick=()=>{const net=picked==='host';G={net,p:[],r:0,step:Date.now()%1e6,set:readSet()};if(net)seat();else G.p=names.map((n,i)=>({n:n.trim()||'Player '+(i+1),c:i,s:0,was:0,on:true,cl:[],live:true}));if(G.p.length<3){G=null;return toast('You need at least three players')}round()};
+$('#resume').onclick=async()=>{let s;try{s=JSON.parse(sessionStorage.impGame)}catch(e){return}const b=$('#resume');if(!s.code){picked='pass';G={net:false,p:s.p.map(p=>({...p,live:true})),r:s.r,step:Date.now()%1e6,set:s.set};return round()}
+  b.disabled=true;b.textContent='Getting the room back';try{await hostUp(s.code);G={net:true,p:s.p,r:s.r,step:Date.now()%1e6,set:s.set,ph:'wait',cat:'Welcome back'};draw();const t=setInterval(()=>{if(!G||G.ph!=='wait')return clearInterval(t);if(G.p.filter(p=>p.live).length>=Math.min(3,s.p.length)){clearInterval(t);round()}},1000)}catch(e){b.textContent="Couldn't get the room back"}b.disabled=false};
+
+function joinForm(c=''){show('pad');const P=$('#pad');P.style.setProperty('--c','var(--wall)');padKey='';P.innerHTML=`<div><h1 style="color:#fff">The Imposter</h1><form id="jf" style="display:grid;gap:14px;background:var(--paper);padding:20px;border-radius:16px"><div><label for="jc">Game code</label><input id="jc" maxlength="4" autocomplete="off" autocapitalize="characters" style="font-size:28px;letter-spacing:.2em;text-transform:uppercase" value="${c}"></div><div><label for="jn">Your name</label><input id="jn" maxlength="12" autocomplete="off"></div><button class="b">Join</button><button class="b ghost" type="button" id="jb">Back</button><p id="jm" class="err" aria-live="polite"></p></form></div>`;
+  $('#jn').value=LS.get('impMe')||'';if(c)$('#jn').focus();$('#jb').onclick=()=>{Net.tx?.close();Net.tx=Net.mode=null;picked='';try{delete sessionStorage.impIn;history.replaceState(null,'',location.pathname)}catch(e){}menu()};
+  $('#jf').onsubmit=async e=>{e.preventDefault();const code=$('#jc').value.trim().toUpperCase(),n=$('#jn').value.trim(),say=t=>{const m=$('#jm');if(m)m.textContent=t};if(!/^[A-Z]{4}$/.test(code)||!n)return say('Type the four letter code and your name.');LS.set('impMe',n);say('Connecting');Net.tx?.close();Net.mode='guest';
+    let last=null;send=(k,v)=>Net.tx.set({cmd:{i:Date.now()+Math.random(),st:last.step,k,v}});
+    try{Net.tx=await PartyNet.join('imposter',code,{hello:{name:n},onData:d=>{if(d){if(!last)try{sessionStorage.impIn=code;history.replaceState(null,'','#'+code)}catch(e){}last=d;pad(d)}},onState:v=>say({off:'Connection lost. Trying again.',nohost:'No game with that code yet. Check the code.',bye:'The TV has closed the game.',on:''}[v]||'')})}catch(x){say("Couldn't connect. Check your internet and try again.")}}}
+$('#joinB').onclick=()=>joinForm();
+
+/* ---------- midnight ---------- */
+const M=$('#mid'),fw=$('#fw'),cx=fw.getContext('2d');let mAt=0,mShown=null,bits=[],raf=0,closed=false;
+try{closed=sessionStorage.nyeDone==='1'}catch(e){}
+$('#sN').checked=LS.get('impNye')!==false;$('#sN').onchange=()=>LS.set('impNye',$('#sN').checked);
+function burst(){const x=Math.random()*fw.width,y=fw.height*(.1+Math.random()*.45),c=['#ffe14d','#f2503f','#3ec6ff','#7ee081','#ff9ed2','#fff3dc'][Math.random()*6|0],s=fw.width/190*(.6+Math.random()*.7);for(let i=0;i<70;i++){const a=i/70*6.283,v=s*(.55+Math.random()*.5);bits.push({x,y,a:Math.cos(a)*v,b:Math.sin(a)*v,l:1,c})}noise(.7,.18,700)}
+function sky(){if(!M.classList.contains('on')||mShown!==0){raf=0;return}cx.fillStyle='#140a2b55';cx.fillRect(0,0,fw.width,fw.height);if(Math.random()<.05&&bits.length<1400)burst();for(const p of bits){p.x+=p.a;p.y+=p.b;p.a*=.97;p.b=p.b*.97+.045;p.l-=.011;cx.globalAlpha=Math.max(0,p.l);cx.fillStyle=p.c;cx.fillRect(p.x,p.y,4,4)}cx.globalAlpha=1;bits=bits.filter(p=>p.l>0);raf=requestAnimationFrame(sky)}
+function midnight(at){mAt=at;mShown=null;bits=[];fw.width=innerWidth;fw.height=innerHeight;M.classList.add('on')}
+$('#mx').onclick=()=>{M.classList.remove('on');if(!mAt.demo)closed=true;mAt=0;try{if(closed)sessionStorage.nyeDone='1'}catch(e){}};
+$('#demo').onclick=()=>{const t=new Number(Date.now()+10900);t.demo=true;midnight(t)};
+setInterval(()=>{const n=new Date(),eve=n.getMonth()===11&&n.getDate()===31,m=new Date(n.getFullYear()+1,0,1).getTime(),left=m-n;
+  $('#till').textContent=eve?(h=>`${h?h+'h ':''}${Math.ceil(left/6e4)%60}m to midnight`)(Math.floor(Math.ceil(left/6e4)/60)):'';
+  if(!mAt&&eve&&left<=6e4&&!closed&&$('#sN').checked&&Net.mode!=='guest')midnight(new Number(m));
+  if(!mAt)return;const l=Math.max(0,Math.ceil((mAt-n)/1000));if(l===mShown)return;mShown=l;const N=$('#mn');N.classList.toggle('w',!l);
+  if(l){$('#mt').textContent=mAt.demo?'This is how midnight will look':'Get ready';N.textContent=l;tone(l<=10?880:520,l<=10?.18:.06,'square',l<=10?.12:.04)}
+  else{const y=mAt.demo?n.getFullYear()+(n.getMonth()===11?1:0):new Date(+mAt).getFullYear();$('#mt').textContent='Happy New Year';N.textContent=y;[523,659,784,1046].forEach((f,i)=>tone(f,.9,'triangle',.12,i*.1));if(!calm&&!raf)raf=requestAnimationFrame(sky)}},100);
+
+const h=PartyNet.hash();if(h){joinForm(h);try{if(sessionStorage.impIn===h)$('#jf').requestSubmit()}catch(e){}}else menu();
+}
+</script>
+</body>
+</html>
